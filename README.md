@@ -15,7 +15,11 @@
 - **上手更顺**：首次启动权限向导、3 分钟使用指南、保存提醒前的阻塞权限提示；「我的」页统计卡 / 问候卡 / 常用入口 / 关于区全部改成真实跳转。
 - **正式 release 签名链路**：`setup-signing.ps1` 生成 PKCS12 密钥库，凭据本地保存且不入库；`build-apk.ps1 -Release` 产出正式签名包。
 
-> **装哪个包**：v1.1.0 Release 附件是 **debug 签名**；本次同名 `*-debug-*.apk` 与其同签名，可直接覆盖升级、数据不丢。`*-release-*.apk` 用独立正式密钥签名，签名不同，**无法覆盖安装**（需先备份 → 卸载 → 重装），适合全新安装或正式分发。
+> **发布包只有正式签名版**：`Memoranda-v1.1.1-release-*.apk`，不再提供 debug 包。
+> 此前 v1.1.0 / v1.1.1 的 debug 附件使用 Android debug 证书，与正式版**签名不同，无法直接覆盖安装**。
+> 已装过 debug 版的用户需要做一次迁移：**设置 → 数据迁移 → 导出备份 → 卸载旧版 → 安装正式版 → 导入备份**。
+> 这是一次性代价；此后所有版本都用同一把正式密钥，可以直接覆盖升级。
+> 另外 `debug` 构建类型在有 `keystore.properties` 时也会复用这把密钥，Android Studio 直接 ▶ Run 不会再与正式包冲突。
 
 ---
 
@@ -82,7 +86,7 @@ app/src/main/java/com/shiguang/memo/
 └── widget/                    # Glance 桌面小组件
 ```
 
-根目录 `build-apk.ps1` 为打包脚本，`dist/` 存放构建产物（已在 `.gitignore` 中忽略）。
+根目录 `build-apk.ps1` 为打包脚本（默认产出正式签名 release 包），`dist/` 存放构建产物（已在 `.gitignore` 中忽略）。
 `setup-signing.ps1` / `keystore.properties.example` 用于配置正式 release 签名，见下方章节。
 
 ---
@@ -103,16 +107,13 @@ app/src/main/java/com/shiguang/memo/
 # 只验证 release 签名配置是否正确（不产出 APK）
 ./gradlew :app:validateSigningRelease
 
-# 一键打包：自动跑测试 + 构建 + 归档到 dist/ + 清理旧包（debug 签名，可直接覆盖安装）
+# 默认就是正式签名包：自动跑测试 + 构建 + 归档到 dist/ + 清理旧包
 powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
 
-# 正式签名 release 包（需先配置签名，见下节）
-powershell -ExecutionPolicy Bypass -File .\build-apk.ps1 -Release
+# 仅供本地开发调试的 debug 包（不发布）
+powershell -ExecutionPolicy Bypass -File .\build-apk.ps1 -DevBuild -SkipTests
 
-# 想同时保留 debug + release 两种产物时，第二次构建带上这两个开关
-powershell -ExecutionPolicy Bypass -File .\build-apk.ps1 -Release -KeepOld -SkipTests
-
-# 可选开关：-KeepOld（保留旧包） / -SkipTests
+# 可选开关：-KeepOld（保留旧包） / -SkipTests / -Release（兼容旧命令，等价于默认）
 ```
 
 > 首次 Sync 需要联网下载依赖，仓库已配置腾讯云镜像。
@@ -121,7 +122,7 @@ powershell -ExecutionPolicy Bypass -File .\build-apk.ps1 -Release -KeepOld -Skip
 
 ## 🔑 Release 签名（正式包）
 
-debug 包使用 Android 自带的 debug 证书，适合自用；**正式分发请用自己的 release 密钥**。首次只需运行一次：
+发布包**一律使用正式 release 密钥**。本地存在 `keystore.properties` 时，`debug` 构建类型也复用同一把密钥——Android Studio 直接 ▶ Run 装的开发包与正式包签名一致，可互相覆盖，不会再出现「签名冲突 / 应用未安装」。首次只需运行一次：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\setup-signing.ps1
@@ -147,7 +148,7 @@ powershell -ExecutionPolicy Bypass -File .\setup-signing.ps1
 apksigner verify --print-certs <apk路径>       # 打包后核对签名与证书
 ```
 
-`setup-signing.ps1 -Force` 会重新生成密钥，**旧版本安装将无法覆盖升级**，仅在确定不需要兼容旧安装时使用。
+`setup-signing.ps1 -Force` 会重新生成密钥，**之后所有已安装用户都无法覆盖升级，只能备份 → 卸载 → 重装**。正式版发布之后千万不要重建密钥；`.p12` 与 `keystore.properties` 务必异地备份。
 
 ---
 

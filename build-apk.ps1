@@ -1,24 +1,28 @@
 <#
 .SYNOPSIS
-  Build a Memoranda APK, verify it, archive one deliverable and prune older ones.
+  Build, verify and archive the signed Memoranda release APK (the only published variant).
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\build-apk.ps1 -KeepOld -SkipTests
+  powershell -ExecutionPolicy Bypass -File .\build-apk.ps1 -DevBuild -SkipTests
 
 .NOTES
+  Published builds are ALWAYS the release variant, signed with keystore.properties
+  (see setup-signing.ps1). Debug APKs are no longer shipped.
+
+  -DevBuild  Build the debug variant for local development ONLY (never publish it).
+             Note: -Debug is a PowerShell common parameter and cannot be used here.
+  -Release   Kept as a no-op compatibility alias; release is the default now.
   -KeepOld   Keep previously archived APKs (off by default: only the newest is kept).
   -SkipTests Skip unit tests (useful when a full verification just passed).
-  -Release   Build the release variant. With keystore.properties (see
-             setup-signing.ps1) the APK is signed and installable; without it
-             the APK is unsigned and the script warns loudly.
 #>
 [CmdletBinding()]
 param(
     [switch]$KeepOld,
     [switch]$SkipTests,
+    [switch]$DevBuild,
     [switch]$Release
 )
 
@@ -48,8 +52,6 @@ function Resolve-Gradle {
         if (Test-Path -LiteralPath $candidate) { return $candidate }
     }
 
-    # This project has no gradlew script, so pick the cached distribution that
-    # matches gradle/wrapper/gradle-wrapper.properties (never a newer one).
     $dists = Join-Path $env:USERPROFILE '.gradle/wrapper/dists'
     if (Test-Path -LiteralPath $dists) {
         $all = @(Get-ChildItem -LiteralPath $dists -Filter 'gradle.bat' -Recurse -File -ErrorAction SilentlyContinue)
@@ -79,12 +81,18 @@ $gradle = Resolve-Gradle
 Write-Host "Gradle : $gradle"
 Write-Host "JDK    : $env:JAVA_HOME"
 
+# Release is the default. -DevBuild is the only way to get a debug APK.
+$buildRelease = -not $DevBuild
+
 # Release signing is opt-in via the local, gitignored keystore.properties.
 $signingProps = Join-Path $root 'keystore.properties'
-$releaseSigned = $Release -and (Test-Path -LiteralPath $signingProps)
-if ($Release -and -not $releaseSigned) {
+$releaseSigned = $buildRelease -and (Test-Path -LiteralPath $signingProps)
+if ($buildRelease -and -not $releaseSigned) {
     Write-Host 'WARNING : no keystore.properties -> release APK will be UNSIGNED and cannot be installed.'
     Write-Host '          Run: powershell -ExecutionPolicy Bypass -File .\setup-signing.ps1'
+}
+if ($DevBuild) {
+    Write-Host 'NOTICE  : -DevBuild produces a DEBUG APK for local development only; do not publish it.'
 }
 
 $gradleFile = Get-Content -LiteralPath (Join-Path $root 'app/build.gradle.kts') -Raw
@@ -93,13 +101,13 @@ if ($gradleFile -match 'versionName\s*=\s*"([^"]+)"') { $versionName = $Matches[
 
 $tasks = @('--console=plain', '-p', $root)
 if (-not $SkipTests) { $tasks += ':app:testDebugUnitTest' }
-if ($Release) { $tasks += ':app:assembleRelease' } else { $tasks += ':app:assembleDebug' }
+if ($buildRelease) { $tasks += ':app:assembleRelease' } else { $tasks += ':app:assembleDebug' }
 
 Write-Host "Tasks  : $($tasks -join ' ')"
 & $gradle @tasks
 if ($LASTEXITCODE -ne 0) { throw "Gradle failed with exit code $LASTEXITCODE." }
 
-$variant = if ($Release) { 'release' } else { 'debug' }
+$variant = if ($buildRelease) { 'release' } else { 'debug' }
 $apk = Join-Path $root "app/build/outputs/apk/$variant/app-$variant.apk"
 if (-not (Test-Path -LiteralPath $apk)) {
     $alt = Join-Path $root "app/build/outputs/apk/$variant/app-$variant-unsigned.apk"
@@ -107,7 +115,7 @@ if (-not (Test-Path -LiteralPath $apk)) {
 }
 if (-not (Test-Path -LiteralPath $apk)) { throw "APK not found at $apk" }
 
-$suffix = if ($Release -and $apk -like '*unsigned*') { 'release-unsigned' } else { $variant }
+$suffix = if ($buildRelease -and $apk -like '*unsigned*') { 'release-unsigned' } else { $variant }
 $stamp = Get-Date -Format 'yyyyMMdd-HHmm'
 $outName = "Memoranda-v$versionName-$suffix-$stamp.apk"
 $out = Join-Path $distDir $outName
@@ -126,7 +134,7 @@ if (-not $KeepOld) {
 }
 
 # Best-effort signature check when apksigner is on PATH; never blocks the build.
-if ($Release -and $releaseSigned -and $suffix -ne 'release-unsigned') {
+if ($buildRelease -and $releaseSigned -and $suffix -ne 'release-unsigned') {
     $verifier = Get-Command 'apksigner.bat' -ErrorAction SilentlyContinue
     if (-not $verifier) { $verifier = Get-Command 'apksigner' -ErrorAction SilentlyContinue }
     if ($verifier) {
@@ -142,9 +150,11 @@ Write-Host ''
 Write-Host "APK     : $out"
 Write-Host "Size    : $sizeMb MB"
 Write-Host "Variant : $suffix"
-if ($Release) {
+if ($buildRelease) {
     if ($suffix -eq 'release-unsigned') { Write-Host 'Signing : UNSIGNED (cannot be installed)' }
     else { Write-Host 'Signing : release keystore (keystore.properties)' }
+} else {
+    Write-Host 'Signing : development build - DO NOT PUBLISH'
 }
 if ($suffix -eq 'release-unsigned') {
     Write-Host 'WARNING : unsigned release APK cannot be installed. Run setup-signing.ps1 first.'

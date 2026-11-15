@@ -59,6 +59,12 @@ android {
             // build script warns about it instead of silently shipping it.
             if (releaseConfig != null) signingConfig = releaseConfig
         }
+        debug {
+            // 有正式密钥时，Android Studio 直接 ▶ Run 装的开发包也用同一把密钥。
+            // 这样调试版与发布的正式版可以互相覆盖安装，不会再报「签名冲突」。
+            // 没有 keystore.properties 的机器会退回默认的 Android debug 证书。
+            if (releaseConfig != null) signingConfig = releaseConfig
+        }
     }
 
     compileOptions {

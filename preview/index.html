@@ -1663,6 +1663,7 @@ body.dark .jump-bar button{color:#B8F3EC}
         <li>字号通过 Density.fontScale 一处生效全局</li>
         <li>133 个 JVM 单测 / 17 个测试类，Gradle Wrapper 一键构建</li>
         <li>release 签名读本地 keystore.properties，凭据不进仓库</li>
+        <li>debug 构建类型复用同一把正式密钥，开发包与发布包签名一致</li>
       </ul>
     </div>
     <div>
@@ -1685,7 +1686,7 @@ body.dark .jump-bar button{color:#B8F3EC}
       <ul class="bullets">
         <li>setAlarmClock + goAsync 重排，App 关闭 / 重启 / 改时区都不丢提醒</li>
         <li>权限自检 6 项一键开启，测试通知与 10 秒测试闹钟端到端验证</li>
-        <li>debug 与 release 两种签名安装包，覆盖升级与正式分发各取所需</li>
+        <li>发布只出正式签名包；debug 变体复用同密钥，开发调试不冲突</li>
         <li>「我的」页统计卡 / 问候卡 / 关于区全部改成真实跳转</li>
         <li>常驻提醒权限横幅 + 常用入口卡片（指南 / 自检 / 备份 / 分类 / 提醒）</li>
         <li>新增提醒自检页：逐项一键开启 + 测试通知 + 10 秒测试闹钟</li>
@@ -1701,12 +1702,13 @@ body.dark .jump-bar button{color:#B8F3EC}
         <li>备份 schema v4、Room v3 迁移，兼容旧备份与旧数据</li>
         <li>修复 SQL 通配、DST 天数、2/29、备份校验等真实 bug</li>
         <li>133 个 JVM 单测 0 失败，lint 0 error</li>
-        <li>Gradle Wrapper、一键打包脚本、正式 release 签名链路</li>
+        <li>Gradle Wrapper、一键打包脚本默认产出正式签名包</li>
       </ul>
       <h4 style="margin-top:20px">安装后第一步</h4>
       <ul class="bullets">
-        <li>覆盖升级选 <b>*-debug-*.apk</b>（与 v1.1.0 同签名，数据不丢）</li>
-        <li>全新安装 / 正式分发选 <b>*-release-*.apk</b>（签名不同，不能覆盖）</li>
+        <li>发布包只有 <b>Memoranda-v1.1.1-release-*.apk</b>，不再提供 debug 包</li>
+        <li>装过旧 debug 版：导出备份 → 卸载旧版 → 装正式版 → 导入备份（一次性）</li>
+        <li>此后所有版本同密钥可直接覆盖升级，Android Studio ▶ Run 也不冲突</li>
         <li>装好先走「我的 → 提醒自检」，把红色项全部开启</li>
         <li>用「10 秒后测试闹钟」锁屏验证 App 关闭也能送达</li>
         <li>真机体验农历生日、分类批量指派与自动备份</li>
