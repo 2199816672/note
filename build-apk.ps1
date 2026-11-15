@@ -11,7 +11,9 @@
 .NOTES
   -KeepOld   Keep previously archived APKs (off by default: only the newest is kept).
   -SkipTests Skip unit tests (useful when a full verification just passed).
-  -Release   Build the release variant; without a signing config this APK is unsigned.
+  -Release   Build the release variant. With keystore.properties (see
+             setup-signing.ps1) the APK is signed and installable; without it
+             the APK is unsigned and the script warns loudly.
 #>
 [CmdletBinding()]
 param(
@@ -77,6 +79,14 @@ $gradle = Resolve-Gradle
 Write-Host "Gradle : $gradle"
 Write-Host "JDK    : $env:JAVA_HOME"
 
+# Release signing is opt-in via the local, gitignored keystore.properties.
+$signingProps = Join-Path $root 'keystore.properties'
+$releaseSigned = $Release -and (Test-Path -LiteralPath $signingProps)
+if ($Release -and -not $releaseSigned) {
+    Write-Host 'WARNING : no keystore.properties -> release APK will be UNSIGNED and cannot be installed.'
+    Write-Host '          Run: powershell -ExecutionPolicy Bypass -File .\setup-signing.ps1'
+}
+
 $gradleFile = Get-Content -LiteralPath (Join-Path $root 'app/build.gradle.kts') -Raw
 $versionName = '0.0.0'
 if ($gradleFile -match 'versionName\s*=\s*"([^"]+)"') { $versionName = $Matches[1] }
@@ -115,12 +125,28 @@ if (-not $KeepOld) {
     }
 }
 
+# Best-effort signature check when apksigner is on PATH; never blocks the build.
+if ($Release -and $releaseSigned -and $suffix -ne 'release-unsigned') {
+    $verifier = Get-Command 'apksigner.bat' -ErrorAction SilentlyContinue
+    if (-not $verifier) { $verifier = Get-Command 'apksigner' -ErrorAction SilentlyContinue }
+    if ($verifier) {
+        & $verifier.Source verify --print-certs $out
+        if ($LASTEXITCODE -ne 0) { throw "apksigner verification failed for $out" }
+    } else {
+        Write-Host 'Verify  : apksigner not on PATH; run it manually before publishing.'
+    }
+}
+
 $sizeMb = [math]::Round((Get-Item -LiteralPath $out).Length / 1MB, 2)
 Write-Host ''
 Write-Host "APK     : $out"
 Write-Host "Size    : $sizeMb MB"
 Write-Host "Variant : $suffix"
+if ($Release) {
+    if ($suffix -eq 'release-unsigned') { Write-Host 'Signing : UNSIGNED (cannot be installed)' }
+    else { Write-Host 'Signing : release keystore (keystore.properties)' }
+}
 if ($suffix -eq 'release-unsigned') {
-    Write-Host 'WARNING : unsigned release APK cannot be installed. Add a signingConfig first.'
+    Write-Host 'WARNING : unsigned release APK cannot be installed. Run setup-signing.ps1 first.'
 }
 if ($KeepOld) { Write-Host 'Older archived APKs were kept (-KeepOld).' }

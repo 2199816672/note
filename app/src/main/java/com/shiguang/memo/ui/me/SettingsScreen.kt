@@ -7,7 +7,10 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,13 +19,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
@@ -35,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,8 +50,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shiguang.memo.data.local.entity.CategoryEntity
 import com.shiguang.memo.data.model.NoteType
@@ -52,7 +64,10 @@ import com.shiguang.memo.data.model.ReminderChannel
 import com.shiguang.memo.data.repository.NoteRepository
 import com.shiguang.memo.data.settings.BackgroundStorage
 import com.shiguang.memo.data.settings.BackgroundStyle
+import com.shiguang.memo.reminder.ReminderHealth
+import com.shiguang.memo.ui.navigation.Routes
 import com.shiguang.memo.ui.theme.CardShape
+import com.shiguang.memo.ui.theme.ChipShape
 import com.shiguang.memo.ui.theme.LocalAccentColor
 import com.shiguang.memo.ui.theme.LocalAppearance
 import com.shiguang.memo.ui.theme.accentTheme
@@ -66,15 +81,21 @@ import java.util.UUID
  * 设置页：顶部固定搜索 + 分组快捷入口，卡片默认折叠（命中时自动展开）。
  * 分组内容在 SettingsSections，通用组件在 SettingsComponents。
  *
- * v1.1：快捷入口从「模糊关键词」改成「一个标签 = 一个分组」，
- * 避免 4 个标签点开都是同一张卡片。
+ * v1.1：快捷入口从「模糊关键词」改成「一个标签 = 一个分组」。
+ * v1.2：统计卡片、问候卡、关于区全部改成真实可点击跳转；顶部常驻提醒权限横幅。
  */
 @Composable
-fun SettingsScreen(repo: NoteRepository) {
+fun SettingsScreen(
+    repo: NoteRepository,
+    onOpenGuide: () -> Unit,
+    onOpenCheck: () -> Unit,
+    onOpenTab: (String, Int) -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val appearance = LocalAppearance.current
     val accent = LocalAccentColor.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     val categories by repo.categories.collectAsStateWithLifecycle(initialValue = emptyList())
     val active by repo.activeNotes.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -91,7 +112,17 @@ fun SettingsScreen(repo: NoteRepository) {
     var catToRename by remember { mutableStateOf<CategoryEntity?>(null) }
     var catToManage by remember { mutableStateOf<CategoryEntity?>(null) }
     var catToDelete by remember { mutableStateOf<CategoryEntity?>(null) }
+    var blocking by remember { mutableStateOf(ReminderHealth.blocking(context)) }
     val q = query.trim()
+
+    // 从系统设置页返回后立刻刷新权限横幅，别一直显示「未开启」
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) blocking = ReminderHealth.blocking(context)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val pickPhoto = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -169,7 +200,7 @@ fun SettingsScreen(repo: NoteRepository) {
     )
     val vRemind = sectionVisible(
         "remind", SECTION_REMIND,
-        listOf("提醒", "备份提醒", "提前", "目标日期", "默认时间", "周期", "天", "通知", "闹钟", "铃声", "短信", "送达方式")
+        listOf("提醒", "备份提醒", "提前", "目标日期", "默认时间", "周期", "天", "通知", "闹钟", "铃声", "短信", "送达方式", "权限")
     )
     val vAutoBackup = sectionVisible(
         "auto_backup", SECTION_AUTO_BACKUP,
@@ -183,7 +214,10 @@ fun SettingsScreen(repo: NoteRepository) {
         "backup", SECTION_BACKUP,
         listOf("备份", "导出", "导入", "恢复", "换机", "迁移", "json")
     )
-    val vAbout = sectionVisible("about", SECTION_ABOUT, listOf("版本", "关于", "隐私"))
+    val vAbout = sectionVisible(
+        "about", SECTION_ABOUT,
+        listOf("版本", "关于", "隐私", "教程", "指南", "帮助", "自检")
+    )
     val searching = q.isNotBlank() || activeSection != null
     val noResult = q.isNotBlank() && activeSection == null && !vAppearance && !vHabits &&
             !vSafety && !vRemind && !vAutoBackup && !vCategory && !vBackup && !vAbout
@@ -204,13 +238,27 @@ fun SettingsScreen(repo: NoteRepository) {
             query = ""
         }
 
+        // 提醒权限常驻横幅：没开就是「提醒一条都收不到」，必须放在最显眼的位置
+        ReminderStatusBanner(blocking = blocking, onOpenCheck = onOpenCheck)
+
         if (q.isBlank() && activeSection == null) {
-            ProfileHero(noteCount)
+            ProfileHero(noteCount, onClick = onOpenGuide)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatBox("笔记", noteCount, Modifier.weight(1f))
-                StatBox("清单", checklistCount, Modifier.weight(1f))
-                StatBox("特别日子", timeCount, Modifier.weight(1f))
+                StatBox("笔记", noteCount, Modifier.weight(1f)) {
+                    onOpenTab(Routes.NOTES, -1)
+                }
+                StatBox("清单", checklistCount, Modifier.weight(1f)) {
+                    onOpenTab(Routes.NOTES, NoteType.CHECKLIST.value)
+                }
+                StatBox("特别日子", timeCount, Modifier.weight(1f)) {
+                    onOpenTab(Routes.TIME, -1)
+                }
             }
+            QuickLinksCard(
+                onOpenGuide = onOpenGuide,
+                onOpenCheck = onOpenCheck,
+                onJump = { activeSection = it }
+            )
         }
 
         if (vAppearance) {
@@ -264,7 +312,8 @@ fun SettingsScreen(repo: NoteRepository) {
                 ReminderDefaultsSettings(
                     repo = repo,
                     appearance = appearance,
-                    onPickRingtone = { openDefaultRingtonePicker(appearance.defaultRingtoneUri) }
+                    onPickRingtone = { openDefaultRingtonePicker(appearance.defaultRingtoneUri) },
+                    onOpenCheck = onOpenCheck
                 )
             }
         }
@@ -325,11 +374,17 @@ fun SettingsScreen(repo: NoteRepository) {
             CollapsibleCard(
                 key = "about",
                 title = SECTION_ABOUT,
-                subtitle = "拾光备忘录 · 版本 1.1.0",
+                subtitle = "拾光备忘录 · 版本 1.1.1 · 指南与自检",
                 icon = Icons.Filled.Person,
                 searching = searching,
                 reduceMotion = appearance.reduceMotion
-            ) { AboutContent() }
+            ) {
+                AboutContent(
+                    onOpenGuide = onOpenGuide,
+                    onOpenCheck = onOpenCheck,
+                    onJump = { activeSection = it }
+                )
+            }
         }
 
         if (noResult) {
@@ -416,5 +471,121 @@ fun SettingsScreen(repo: NoteRepository) {
                 TextButton(onClick = { catToDelete = null }) { Text("取消") }
             }
         )
+    }
+}
+
+/** 顶部常驻：有阻塞项时明确警告，全部就绪时也给一个自检入口 */
+@Composable
+private fun ReminderStatusBanner(
+    blocking: List<com.shiguang.memo.reminder.PermissionCheck>,
+    onOpenCheck: () -> Unit
+) {
+    val accent = LocalAccentColor.current
+    val bad = blocking.isNotEmpty()
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .clickable { onOpenCheck() },
+        shape = CardShape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (bad) MaterialTheme.colorScheme.errorContainer
+            else accent.copy(alpha = 0.10f)
+        )
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(
+                        (if (bad) MaterialTheme.colorScheme.error else accent).copy(alpha = 0.14f)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.Notifications, null,
+                    tint = if (bad) MaterialTheme.colorScheme.error else accent,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Spacer(Modifier.width(11.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (bad) "提醒可能发不出去" else "提醒权限已就绪",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (bad) MaterialTheme.colorScheme.error else accent
+                )
+                Text(
+                    if (bad) "${blocking.size} 项必要权限未开启，通知和闹钟会被系统拦下"
+                    else "点这里做一次自检或发一条测试提醒",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text("›", style = MaterialTheme.typography.titleMedium, color = accent)
+        }
+    }
+}
+
+/** 「我的」页常用入口：以前这些位置只是纯文字，现在每条都能真正跳转 */
+@Composable
+private fun QuickLinksCard(
+    onOpenGuide: () -> Unit,
+    onOpenCheck: () -> Unit,
+    onJump: (String) -> Unit
+) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(Modifier.padding(6.dp)) {
+            Text(
+                "常用入口",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp)
+            )
+            LinkRow(Icons.Filled.Info, "3 分钟上手指南", "从写第一条到让提醒准时响", onOpenGuide)
+            ThinDivider()
+            LinkRow(Icons.Filled.Notifications, "提醒权限自检", "检测通知 / 精确闹钟 / 电池白名单并测试", onOpenCheck)
+            ThinDivider()
+            LinkRow(Icons.Filled.Backup, "数据迁移与备份", "导出 / 导入备份，换机不丢数据") { onJump("backup") }
+            ThinDivider()
+            LinkRow(Icons.Filled.Add, "自定义分类", "改名并挑选每个分类里放哪些笔记") { onJump("category") }
+            ThinDivider()
+            LinkRow(Icons.Filled.Event, "提醒默认设置", "提前天数、默认时间、送达方式、铃声") { onJump("remind") }
+        }
+    }
+}
+
+@Composable
+private fun LinkRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    val accent = LocalAccentColor.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(ChipShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, tint = accent, modifier = Modifier.size(19.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Text("›", style = MaterialTheme.typography.titleMedium, color = accent)
     }
 }

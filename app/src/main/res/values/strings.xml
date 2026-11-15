@@ -43,7 +43,7 @@
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
     <string name="about">关于</string>
-    <string name="version">版本 1.1.0</string>
+    <string name="version">版本 1.1.1</string>
     <string name="widget_label">拾光 · 笔记</string>
     <string name="no_notifications_perm">未授予通知权限，提醒将无法弹出</string>
     <string name="confirm_delete">确定删除这条笔记？</string>

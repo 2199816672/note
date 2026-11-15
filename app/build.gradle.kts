@@ -1,8 +1,26 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.devtools.ksp")
 }
+
+// Release signing is opt-in: keep the keystore and its passwords in a local,
+// gitignored keystore.properties. Fresh clones / CI without the file simply
+// build an unsigned release APK instead of failing configuration.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.isFile) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+fun signingProperty(name: String): String? =
+    keystoreProperties.getProperty(name)?.trim()?.takeIf { it.isNotEmpty() }
+
+val releaseSigningReady = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { signingProperty(it) != null } &&
+    rootProject.file(signingProperty("storeFile")!!).isFile
 
 android {
     namespace = "com.shiguang.memo"
@@ -12,11 +30,22 @@ android {
         applicationId = "com.shiguang.memo"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
         vectorDrawables {
             useSupportLibrary = true
         }
+    }
+
+    val releaseConfig = if (releaseSigningReady) {
+        signingConfigs.create("release") {
+            storeFile = rootProject.file(signingProperty("storeFile")!!)
+            storePassword = signingProperty("storePassword")
+            keyAlias = signingProperty("keyAlias")
+            keyPassword = signingProperty("keyPassword")
+        }
+    } else {
+        null
     }
 
     buildTypes {
@@ -26,6 +55,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Without keystore.properties the release APK stays unsigned; the
+            // build script warns about it instead of silently shipping it.
+            if (releaseConfig != null) signingConfig = releaseConfig
         }
     }
 

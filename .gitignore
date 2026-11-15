@@ -10,3 +10,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Release signing: local only, NEVER commit. Losing the keystore blocks updates.
+/keystore.properties
+/signing/
+*.jks
+*.keystore
+*.p12

@@ -1,12 +1,10 @@
 package com.shiguang.memo.ui.notes
 
-import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -46,13 +44,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,14 +63,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shiguang.memo.data.local.entity.AttachmentEntity
 import com.shiguang.memo.data.local.entity.NoteWithItems
 import com.shiguang.memo.data.model.NoteType
 import com.shiguang.memo.data.model.ReminderChannel
 import com.shiguang.memo.data.repository.NoteRepository
+import com.shiguang.memo.reminder.PermissionCheck
+import com.shiguang.memo.reminder.ReminderHealth
+import com.shiguang.memo.reminder.ReminderRescheduler
 import com.shiguang.memo.reminder.ReminderScheduler
 import com.shiguang.memo.ui.components.noteTypeLabel
 import com.shiguang.memo.ui.theme.LocalAccentColor
@@ -144,6 +148,24 @@ fun NoteEditorScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showReminderPicker by remember { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
+    /** 保存带提醒的笔记时，发现有权限会挡住送达就先弹这个对话框，别等用户回来才发现 */
+    var permissionIssues by remember { mutableStateOf<List<PermissionCheck>>(emptyList()) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // 用户从系统设置页返回：重新检查，全部就绪就自动完成保存；
+    // 精确闹钟权限刚被授予时顺手把这条提醒重新登记成系统级闹钟。
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && permissionIssues.isNotEmpty()) {
+                val left = ReminderHealth.blocking(context)
+                permissionIssues = left
+                if (left.isEmpty()) onClose()
+                else ReminderRescheduler.rescheduleAll(context, force = true)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(existing) {
         if (existing != null && !draft.initialized) draft.load(existing!!)
@@ -225,20 +247,15 @@ fun NoteEditorScreen(
             repo.saveNote(note, draft.checklistEntities(), draft.attachmentEntities())
             if (note.reminderTime != null) ReminderScheduler.schedule(context, note)
             else ReminderScheduler.cancel(context, note.id)
-            // Android 12+ 若用户关掉了「精确闹钟」权限，提醒会被系统拖延，给个入口去开启
-            if (note.reminderTime != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == false
-            ) {
-                val res = snackbarHostState.showSnackbar("系统未允许精确闹钟，提醒可能不准时", "去开启")
-                if (res == SnackbarResult.ActionPerformed) {
-                    runCatching {
-                        context.startActivity(
-                            Intent(
-                                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                Uri.parse("package:${context.packageName}")
-                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    }
+
+            // 以前这里用 snackbar 挂起等用户点「去开启」，但 onClose() 会把页面连同
+            // SnackbarHost 一起销毁，提示根本留不住。改成走统一的权限自检，
+            // 不通过时留在当前页弹对话框，逐项引导开启后才离开。
+            if (note.reminderTime != null) {
+                val issues = ReminderHealth.blocking(context)
+                if (issues.isNotEmpty()) {
+                    permissionIssues = issues
+                    return@launch
                 }
             }
             onClose()
@@ -496,6 +513,54 @@ fun NoteEditorScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) { Text("取消") }
+            }
+        )
+    }
+
+    if (permissionIssues.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { permissionIssues = emptyList(); onClose() },
+            title = { Text("这条提醒可能发不出去") },
+            text = {
+                Column {
+                    Text(
+                        "笔记已保存，但下面这些系统开关没开，Android 会静默丢掉通知或清掉闹钟。" +
+                                "开启后提醒才能在 App 关闭时也准时送达：",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    permissionIssues.forEach { item ->
+                        Text(
+                            "• ${item.title}：${item.detail.take(38)}…",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    TextButton(onClick = {
+                        val left = ReminderHealth.blocking(context)
+                        permissionIssues = left
+                        if (left.isEmpty()) {
+                            ReminderRescheduler.rescheduleAll(context, force = true)
+                            onClose()
+                        }
+                    }) { Text("我开好了，重新检测") }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val first = permissionIssues.first()
+                    if (first.key == ReminderHealth.KEY_NOTIFICATIONS &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    ) {
+                        notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        ReminderHealth.openFix(context, first)
+                    }
+                }) { Text("去开启") }
+            },
+            dismissButton = {
+                TextButton(onClick = { permissionIssues = emptyList(); onClose() }) {
+                    Text("先这样")
+                }
             }
         )
     }

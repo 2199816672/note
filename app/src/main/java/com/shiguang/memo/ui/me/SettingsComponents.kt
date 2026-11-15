@@ -282,13 +282,14 @@ internal fun ThinDivider() {
 }
 
 @Composable
-internal fun ProfileHero(noteCount: Int) {
+internal fun ProfileHero(noteCount: Int, onClick: () -> Unit) {
     val (heroStart, heroEnd) = LocalHeroColors.current
     Box(
         Modifier
             .fillMaxWidth()
             .clip(CardShape)
             .background(Brush.linearGradient(listOf(heroStart, heroEnd)))
+            .clickable(onClick = onClick)
     ) {
         Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             NotebookIllustration(Modifier.size(74.dp))
@@ -315,15 +316,28 @@ internal fun ProfileHero(noteCount: Int) {
                         .background(Color.White.copy(alpha = 0.16f))
                         .padding(horizontal = 10.dp, vertical = 5.dp)
                 )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "点这里看 3 分钟上手指南 ›",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.9f)
+                )
             }
         }
     }
 }
 
 @Composable
-internal fun StatBox(label: String, value: Int, modifier: Modifier = Modifier) {
+internal fun StatBox(
+    label: String,
+    value: Int,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
     Card(
-        modifier = modifier,
+        modifier = modifier
+            .clip(CardShape)
+            .clickable(onClick = onClick),
         shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)

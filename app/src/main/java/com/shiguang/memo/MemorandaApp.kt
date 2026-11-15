@@ -44,10 +44,20 @@ class MemorandaApp : Application() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java)
 
+        // Android 8 起声音 / 震动由渠道决定，Builder 上设置会被忽略。
+        // 普通渠道以前只给了 IMPORTANCE_HIGH 却没配声音，息屏时几乎察觉不到，
+        // 这里补上默认通知音与震动，保证「通知栏提醒」也有存在感。
+        val normalAttrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
         val normal = NotificationChannel(
             CHANNEL_ID, "拾光提醒", NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = "笔记与纪念日提醒"
+            setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), normalAttrs)
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 250, 150, 250)
             setShowBadge(true)
         }
         manager.createNotificationChannel(normal)

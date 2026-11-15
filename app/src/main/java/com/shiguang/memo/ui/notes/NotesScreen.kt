@@ -122,6 +122,11 @@ private fun sortLabel(mode: Int): String = when (mode) {
 fun NotesScreen(
     repo: NoteRepository,
     categories: List<CategoryEntity>,
+    /** 从「我的」页统计卡片跳进来时预置的类型筛选，-1 = 不筛选 */
+    initialFilterType: Int = -1,
+    /** 每次点击统计卡都 +1，保证连点同一张卡也能重新应用筛选 */
+    filterNonce: Int = 0,
+    onFilterConsumed: () -> Unit = {},
     onOpenEditor: (noteId: String, type: NoteType) -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -145,7 +150,15 @@ fun NotesScreen(
     }
     var filter by remember { mutableStateOf(NoteFilter.ALL) }
     var selectedCategory by remember { mutableStateOf<String?>(null) }
-    var advanced by remember { mutableStateOf(AdvancedFilter()) }
+    var advanced by remember { mutableStateOf(AdvancedFilter(type = initialFilterType)) }
+    // 「我的」页统计卡跳转：NavHost 可能复用同一条目，用 nonce 强制重新应用一次筛选；
+    // 应用完立刻把外部状态清掉，避免之后进编辑器再回来又被莫名筛一次。
+    LaunchedEffect(filterNonce) {
+        if (filterNonce > 0) {
+            advanced = AdvancedFilter(type = initialFilterType)
+            if (initialFilterType >= 0) onFilterConsumed()
+        }
+    }
     var showFilterSheet by remember { mutableStateOf(false) }
     var fabExpanded by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<NoteWithItems?>(null) }

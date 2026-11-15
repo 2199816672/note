@@ -274,11 +274,25 @@ private fun defaultRingtoneName(context: Context, raw: String): String {
 internal fun ReminderDefaultsSettings(
     repo: NoteRepository,
     appearance: AppAppearance,
-    onPickRingtone: () -> Unit
+    onPickRingtone: () -> Unit,
+    onOpenCheck: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val channel = ReminderChannel.from(appearance.defaultReminderChannel)
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("提醒能不能真的送达", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                "检测通知、精确闹钟、电池白名单并做一次测试",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        TextButton(onClick = onOpenCheck) { Text("去自检") }
+    }
+    ThinDivider()
 
     SettingLabel("有目标日期时，默认提前多久提醒")
     ChoiceRow(
@@ -462,10 +476,15 @@ internal fun CategoryNotesDialog(
 }
 
 @Composable
-internal fun AboutContent() {
+internal fun AboutContent(
+    onOpenGuide: () -> Unit,
+    onOpenCheck: () -> Unit,
+    onJump: (String) -> Unit
+) {
+    val accent = LocalAccentColor.current
     Text("拾光备忘录", style = MaterialTheme.typography.titleMedium)
     Text(
-        "版本 1.1.0 · 记录每一个值得记住的瞬间",
+        "版本 1.1.1 · 记录每一个值得记住的瞬间",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -474,6 +493,34 @@ internal fun AboutContent() {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
+    ThinDivider()
+    listOf(
+        Triple("3 分钟上手指南", "写第一条、设提醒、农历生日、分类与备份", onOpenGuide),
+        Triple("提醒权限自检", "通知 / 精确闹钟 / 电池白名单 + 测试提醒", onOpenCheck),
+        Triple("数据迁移与备份", "导出 JSON、自动备份、换机恢复") { onJump("backup") },
+        Triple("自定义分类", "改名并批量指派笔记") { onJump("category") },
+        Triple("提醒默认设置", "提前天数、默认时间、送达方式") { onJump("remind") }
+    ).forEach { (title, subtitle, action) ->
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(ChipShape)
+                .clickable { action() }
+                .padding(vertical = 9.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyMedium, color = accent)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text("›", style = MaterialTheme.typography.titleMedium, color = accent)
+        }
+        ThinDivider()
+    }
 }
 
 /* ---------------- 自动备份 ---------------- */

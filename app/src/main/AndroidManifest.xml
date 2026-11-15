@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- 到点后短暂持锁，保证通知发布 / 响铃页拉起期间 CPU 不重新休眠 -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- 自检页直接弹出「忽略电池优化」确认框；失败时降级到系统设置列表 -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:name=".MemorandaApp"
@@ -47,13 +51,20 @@
             android:name=".reminder.ReminderReceiver"
             android:exported="false" />
 
-        <!-- 开机重新调度提醒 -->
+        <!-- 开机、更新、时间/时区变化、精确闹钟权限变化后重新调度提醒。
+             这些时刻系统可能已清除或降级之前登记的闹钟，不重排就等于提醒全部丢失。 -->
         <receiver
             android:name=".reminder.BootReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
 
