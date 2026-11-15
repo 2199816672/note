@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 与 App 图标（奶油笔记本）底色一致的渐变，作为自适应图标的背景层 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="135"
+                android:startColor="#FBF3DB"
+                android:endColor="#FCEBC2" />
+        </shape>
+    </item>
+</layer-list>

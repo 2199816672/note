@@ -1,0 +1,55 @@
+<resources>
+    <!-- 系统设置/应用信息里显示的全称；桌面图标用短名，见 app_name_launcher -->
+    <string name="app_name">拾光备忘录</string>
+    <string name="app_name_launcher">拾光</string>
+    <string name="nav_notes">笔记</string>
+    <string name="nav_reminders">提醒</string>
+    <string name="nav_time">时光</string>
+    <string name="nav_me">我的</string>
+
+    <string name="search_hint">搜索笔记、清单、提醒…</string>
+    <string name="new_note">新建笔记</string>
+    <string name="new_checklist">新建清单</string>
+    <string name="new_countdown">新建倒数</string>
+    <string name="new_anniversary">新建纪念日</string>
+    <string name="empty_notes">还没有笔记\n点击右下角开始记录</string>
+    <string name="all">全部</string>
+    <string name="pinned">置顶</string>
+    <string name="archived">归档</string>
+    <string name="title_hint">标题</string>
+    <string name="content_hint">写点什么…</string>
+    <string name="save">保存</string>
+    <string name="delete">删除</string>
+    <string name="pin">置顶</string>
+    <string name="unpin">取消置顶</string>
+    <string name="archive">归档</string>
+    <string name="unarchive">取消归档</string>
+    <string name="color">颜色</string>
+    <string name="category">分类</string>
+    <string name="reminder">提醒</string>
+    <string name="no_reminder">无提醒</string>
+    <string name="attach_image">添加图片</string>
+    <string name="markdown">Markdown</string>
+    <string name="preview">预览</string>
+    <string name="edit">编辑</string>
+    <string name="checklist">清单</string>
+    <string name="countdown">倒数日</string>
+    <string name="anniversary">纪念日</string>
+    <string name="set_reminder_time">设置提醒时间</string>
+    <string name="target_date">目标日期</string>
+    <string name="repeat">重复</string>
+    <string name="theme">主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="about">关于</string>
+    <string name="version">版本 1.1.0</string>
+    <string name="widget_label">拾光 · 笔记</string>
+    <string name="no_notifications_perm">未授予通知权限，提醒将无法弹出</string>
+    <string name="confirm_delete">确定删除这条笔记？</string>
+    <string name="cancel">取消</string>
+    <string name="ok">确定</string>
+    <string name="days_left">还剩</string>
+    <string name="days_ago">已过去</string>
+    <string name="day">天</string>
+</resources>

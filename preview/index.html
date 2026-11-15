@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光备忘录 · 全新设计预览</title>
+<style>
+:root{
+  --bg:#FBF7F0; --surface:#FFFDF8; --surface-2:#F2EDE3;
+  --ink:#1C2A27; --soft:#6C7B77; --hair:#E8EDE7;
+  --teal:#0E9E91; --teal-deep:#0B7269; --teal-soft:#C7F1EA;
+  --orange:#F5A24A; --yellow:#F7DE8A; --pink:#F5A9B8;
+  --paper:#FFFDF8;
+  --shadow:0 8px 26px rgba(28,42,39,.09);
+  --shadow-sm:0 3px 12px rgba(28,42,39,.06);
+  --page:#F3EFE6;
+}
+body.dark{
+  --bg:#0E1715; --surface:#14201D; --surface-2:#172521;
+  --ink:#DEE8E4; --soft:#9CB0A9; --hair:#263A35;
+  --teal:#78DDD2; --teal-deep:#0A5C54; --teal-soft:#1F5A54;
+  --paper:#243630;
+  --shadow:0 8px 26px rgba(0,0,0,.35);
+  --shadow-sm:0 3px 12px rgba(0,0,0,.28);
+  --page:#0A1211;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{
+  margin:0;padding:0;background:var(--page);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  transition:background .3s,color .3s;
+}
+.wrap{max-width:1520px;margin:0 auto;padding:44px 28px 70px}
+.top{text-align:center;margin-bottom:34px;position:relative}
+.badge{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;
+  background:var(--surface);color:var(--teal);font-size:12px;font-weight:700;
+  letter-spacing:.5px;box-shadow:var(--shadow-sm);margin-bottom:18px;
+}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--orange);display:block}
+h1{font-size:38px;line-height:1.25;margin:0 0 12px;letter-spacing:-1px;font-weight:800}
+.sub{font-size:15px;color:var(--soft);margin:0 0 22px}
+.toggle{
+  border:0;cursor:pointer;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;
+  background:var(--teal);color:#fff;box-shadow:0 6px 18px rgba(14,158,145,.28);
+  transition:transform .2s;
+}
+.toggle:hover{transform:translateY(-2px)}
+.hint{font-size:12px;color:var(--soft);margin-top:14px;opacity:.85}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:44px}
+.sum-card{background:var(--surface);border-radius:22px;padding:22px 24px;box-shadow:var(--shadow-sm)}
+.sum-card h3{margin:0 0 14px;font-size:15px;display:flex;align-items:center;gap:9px}
+.sum-card h3 span{
+  width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(14,158,145,.12);color:var(--teal);font-size:13px;font-weight:800;
+}
+.sum-card ul{margin:0;padding-left:17px;color:var(--soft);font-size:12.5px;line-height:1.95}
+.sum-card li::marker{color:var(--teal)}
+.section-title{font-size:13px;font-weight:800;letter-spacing:2px;color:var(--soft);
+  text-transform:uppercase;margin:0 0 22px;text-align:center}
+.phones{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 30px;margin-bottom:52px}
+.device{width:302px;display:flex;flex-direction:column;align-items:center}
+.device-label{font-size:12px;font-weight:700;color:var(--soft);margin-bottom:11px;letter-spacing:.4px}
+.device-label b{color:var(--teal);margin-right:6px}
+.phone{
+  width:302px;height:628px;border-radius:40px;background:var(--bg);
+  border:8px solid #202b28;box-shadow:0 22px 48px rgba(20,35,30,.22),var(--shadow);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+}
+.status{height:30px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;font-size:10px;font-weight:700;color:var(--ink);opacity:.75}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:88px;height:19px;background:#202b28;border-radius:0 0 15px 15px;z-index:5}
+.screen{flex:1;overflow-y:auto;padding:6px 14px 16px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.hero{border-radius:24px;padding:18px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0E9E91,#0B7269);margin-bottom:14px}
+.hero::after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;
+  background:rgba(255,255,255,.07);right:-58px;top:-70px}
+.hero .date{font-size:10.5px;opacity:.82;letter-spacing:.5px;position:relative;z-index:1}
+.hero .hi{font-size:20px;font-weight:800;margin:9px 0 4px;position:relative;z-index:1;letter-spacing:-.5px}
+.hero .tagline{font-size:10.5px;opacity:.85;position:relative;z-index:1}
+.hero-pills{display:flex;gap:7px;margin-top:15px;position:relative;z-index:1}
+.hero-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.17);
+  border-radius:999px;padding:5px 10px;font-size:10px;font-weight:600}
+.hero-pill i{width:6px;height:6px;border-radius:50%;background:var(--yellow);display:block}
+.search{display:flex;align-items:center;gap:9px;background:var(--surface-2);
+  border-radius:999px;padding:10px 14px;font-size:11.5px;color:var(--soft);margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.search svg{width:15px;height:15px;flex:none}
+.sec-label{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;margin:14px 0 9px}
+.sec-label::before{content:"";width:4px;height:13px;border-radius:3px;background:var(--teal)}
+.sec-label .right{margin-left:auto;font-size:10px;font-weight:600;color:var(--soft)}
+.chips{display:flex;gap:7px;overflow:hidden;margin-bottom:6px}
+.chip{border-radius:999px;padding:6px 12px;font-size:10.5px;font-weight:600;
+  background:var(--surface);color:var(--soft);box-shadow:var(--shadow-sm);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--teal-soft);color:var(--teal);box-shadow:none}
+body.dark .chip.on{color:#B8F3EC}
+.chip .dot{width:8px;height:8px;border-radius:50%;display:block}
+.note{background:var(--surface);border-radius:22px;margin-bottom:11px;position:relative;
+  overflow:hidden;box-shadow:var(--shadow-sm);padding:14px 13px 13px 19px}
+.spine{position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:3px}
+.note-head{display:flex;align-items:center;gap:10px}
+.tbadge{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:16px}
+.note-title{font-size:12.5px;font-weight:800;line-height:1.3}
+.note-time{font-size:9.5px;color:var(--soft);margin-top:3px}
+.note-body{font-size:11px;line-height:1.65;color:var(--soft);margin-top:11px}
+.note-meta{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+.pill{border-radius:999px;padding:4px 9px;font-size:9.5px;font-weight:700}
+.progress{height:6px;border-radius:99px;overflow:hidden;margin:9px 0 10px}
+.progress > i{display:block;height:100%;border-radius:99px}
+.task{display:flex;align-items:center;gap:8px;font-size:10.5px;margin:5px 0}
+.task .cb{width:16px;height:16px;border-radius:5px;flex:none;display:grid;place-items:center;
+  font-size:10px;color:#fff;font-weight:800}
+.task .cb.off{border:1.5px solid var(--teal);background:transparent}
+.task.done{color:var(--soft);text-decoration:line-through;opacity:.7}
+.big{font-size:34px;font-weight:800;line-height:1;letter-spacing:-1.5px}
+.nav{height:62px;flex:none;display:flex;align-items:center;justify-content:space-around;
+  background:var(--surface);border-radius:20px 20px 0 0;padding:0 6px;
+  box-shadow:0 -3px 14px rgba(28,42,39,.05);position:relative;z-index:2}
+.nav-i{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;color:var(--soft);font-weight:600;cursor:pointer}
+.nav-i .ico{width:38px;height:26px;border-radius:99px;display:grid;place-items:center;font-size:13px}
+.nav-i.on .ico{background:var(--teal);color:#fff}
+.nav-i.on{color:var(--teal)}
+.fab{position:absolute;right:16px;bottom:76px;width:50px;height:50px;border-radius:17px;
+  background:var(--teal);color:#fff;display:grid;place-items:center;font-size:27px;font-weight:300;
+  box-shadow:0 8px 20px rgba(14,158,145,.4);z-index:3;cursor:pointer;transition:transform .25s}
+.fab.open{transform:rotate(45deg)}
+.fab-menu{position:absolute;right:16px;bottom:136px;z-index:3;display:none;flex-direction:column;gap:9px;align-items:flex-end}
+.fab-menu.show{display:flex}
+.fab-opt{display:flex;align-items:center;gap:9px}
+.fab-opt span{background:var(--surface);border-radius:999px;padding:6px 12px;font-size:10px;font-weight:700;box-shadow:var(--shadow-sm)}
+.fab-opt b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:var(--shadow-sm)}
+.topbar{display:flex;align-items:center;gap:11px;padding:6px 2px 13px}
+.topbar .t{font-size:14px;font-weight:800;line-height:1.25}
+.topbar .s{font-size:9.5px;color:var(--soft);margin-top:2px}
+.save{margin-left:auto;background:var(--teal-soft);color:var(--teal);border-radius:999px;
+  padding:7px 15px;font-size:11px;font-weight:800}
+body.dark .save{color:#B8F3EC}
+.form-card{background:var(--surface);border-radius:22px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+.form-title{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:var(--teal);margin-bottom:12px}
+.field-title{font-size:16px;font-weight:800;color:var(--ink)}
+.field-line{height:1px;background:var(--hair);margin:11px 0}
+.field-body{font-size:11px;color:var(--soft);line-height:1.8}
+.swatches{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.sw{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}
+.sw.sel{box-shadow:0 0 0 4px rgba(14,158,145,.18)}
+.mini-label{font-size:10px;color:var(--soft);margin-bottom:6px}
+/* 数据迁移 */
+.bk-hint{display:flex;align-items:center;gap:7px;border-radius:999px;padding:7px 10px;
+  font-size:10px;font-weight:700;background:rgba(245,162,74,.13);color:#C97A22;margin:9px 0}
+.bk-row{display:flex;gap:8px;margin-top:4px}
+.bk-btn{flex:1;border-radius:999px;padding:9px 4px;text-align:center;font-size:10.5px;font-weight:800}
+.bk-main{background:#0E9E91;color:#fff;box-shadow:0 5px 14px rgba(14,158,145,.25)}
+.bk-ghost{background:var(--surface);color:var(--teal);border:1px solid var(--hair)}
+.bk-note{font-size:9.5px;line-height:1.65;color:var(--soft);margin-top:10px}
+.bk-line{display:flex;justify-content:space-between;font-size:10.5px;padding:3px 0;color:var(--soft)}
+.bk-line b{color:var(--ink);font-weight:700}
+.bk-opt{border:1px solid var(--hair);border-radius:14px;padding:9px 11px;margin-top:7px;background:var(--surface)}
+.bk-opt.on{border-color:var(--teal);background:rgba(14,158,145,.09)}
+.bk-opt b{display:block;font-size:10.5px;margin-bottom:3px;color:var(--ink)}
+.bk-opt span{color:var(--soft);font-size:9.5px;line-height:1.5;display:block}
+.modal-mask{position:absolute;inset:30px 0 0;background:rgba(8,22,19,.5);
+  display:flex;align-items:center;justify-content:center;padding:14px;z-index:4}
+.bk-dialog{background:var(--surface);border-radius:22px;padding:17px 16px;width:100%;
+  box-shadow:0 18px 45px rgba(0,0,0,.3);max-height:100%;overflow-y:auto;scrollbar-width:none}
+.bk-dialog::-webkit-scrollbar{display:none}
+.bk-dialog h3{font-size:14px;margin:0 0 3px;font-weight:800}
+.bk-dialog .sub{font-size:9.5px;color:var(--soft);margin:0 0 12px}
+/* 首页：状态 + 分类合并成一行筛选 */
+.filter-row{display:flex;align-items:center;gap:6px;margin:0 0 12px}
+.filter-scroll{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:1px 0}
+.filter-scroll::-webkit-scrollbar{display:none}
+.filter-scroll .chip{flex:none}
+.filter-divider{width:1px;height:20px;background:var(--hair);flex:none;margin:0 2px}
+.filter-btn{width:30px;height:30px;border-radius:10px;background:var(--surface);color:var(--teal);
+  display:grid;place-items:center;flex:none;font-size:14px;box-shadow:var(--shadow-sm);position:relative}
+.filter-btn i{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.expand-hint{font-size:9.5px;color:var(--teal);font-weight:700;text-align:right;margin-top:8px}
+.top-note{font-size:9px;color:var(--soft);text-align:center;margin:2px 0 8px;opacity:.8}
+/* 设置页：搜索 + 折叠卡片 */
+.set-search{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:999px;
+  padding:10px 13px;font-size:11px;color:var(--soft);margin-bottom:9px;box-shadow:var(--shadow-sm)}
+.quick-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.quick-row::-webkit-scrollbar{display:none}
+.quick-row span{flex:none;border-radius:999px;padding:5px 10px;font-size:9.5px;font-weight:600;
+  background:var(--surface);color:var(--soft);box-shadow:var(--shadow-sm)}
+.fold-card{background:var(--surface);border-radius:20px;margin-bottom:10px;box-shadow:var(--shadow-sm);overflow:hidden}
+.fold-head{display:flex;align-items:center;gap:10px;padding:13px 14px}
+.fold-badge{width:32px;height:32px;border-radius:10px;background:rgba(14,158,145,.12);
+  color:var(--teal);display:grid;place-items:center;flex:none;font-size:15px}
+.fold-title{font-size:11.5px;font-weight:800;color:var(--teal)}
+.fold-sub{font-size:9.5px;color:var(--soft);margin-top:2px}
+.fold-chev{margin-left:auto;color:var(--soft);font-size:14px}
+.fold-body{padding:0 14px 14px;border-top:1px solid var(--hair)}
+.accent-row{display:flex;gap:11px;margin:8px 0 12px}
+.accent-item{text-align:center;font-size:9px;color:var(--soft)}
+.accent-dot{width:28px;height:28px;border-radius:50%;margin:0 auto 4px;border:2px solid transparent}
+.accent-dot.on{border-color:var(--ink)}
+.switch-line{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:10.5px}
+.switch-line .tg{margin-left:auto;width:30px;height:17px;border-radius:99px;background:var(--hair);position:relative;flex:none}
+.switch-line .tg::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;
+  background:#fff;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch-line .tg.on{background:var(--teal)}
+.switch-line .tg.on::after{left:15px}
+.slider{height:5px;border-radius:99px;background:var(--hair);position:relative;margin:12px 0 8px}
+.slider i{position:absolute;left:38%;top:-4px;width:13px;height:13px;border-radius:50%;
+  background:var(--teal);border:2px solid var(--surface)}
+.photo-thumb{width:46px;height:46px;border-radius:12px;flex:none;
+  background:linear-gradient(135deg,#7FB8C9,#E8C9A0 55%,#8FA98C)}
+/* 编辑器：更多设置折叠 / 日期时间选择 / 送达方式 */
+.more-card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:12px}
+.more-head{display:flex;align-items:center;gap:10px;padding:13px 14px}
+.more-badge{width:32px;height:32px;border-radius:10px;background:rgba(14,158,145,.12);
+  color:var(--teal);display:grid;place-items:center;font-size:15px;flex:none}
+.more-title{font-size:11.5px;font-weight:800;color:var(--teal)}
+.more-sub{font-size:9.5px;color:var(--soft);margin-top:3px}
+.more-body{border-top:1px solid var(--hair);padding:13px 14px;display:flex;flex-direction:column;gap:11px}
+.group-title{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--teal)}
+.group-line{height:1px;background:var(--hair);opacity:.7}
+.rem-card{background:rgba(14,158,145,.09);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px}
+.rem-ico{width:38px;height:38px;border-radius:12px;background:rgba(14,158,145,.16);
+  color:var(--teal);display:grid;place-items:center;font-size:17px;flex:none}
+.rem-date{font-size:12px;font-weight:800;color:var(--ink)}
+.rem-time{font-size:9.5px;color:var(--teal);margin-top:3px}
+.chan{border:1px solid var(--hair);border-radius:14px;padding:9px 11px;display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.chan.on{border-color:var(--teal);background:rgba(14,158,145,.09)}
+.chan i{font-style:normal;font-size:15px;color:var(--teal)}
+.chan b{display:block;font-size:10.5px;color:var(--ink)}
+.chan span{display:block;font-size:9px;color:var(--soft);margin-top:2px}
+.chan .tick{margin-left:auto;color:var(--teal);font-size:12px}
+.dt-picker{background:var(--surface);border-radius:20px;padding:16px;width:100%;box-shadow:0 18px 45px rgba(0,0,0,.3)}
+.dt-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:10px 0;text-align:center;font-size:9.5px}
+.dt-grid i{font-style:normal;padding:6px 0;border-radius:8px;color:var(--soft)}
+.dt-grid i.dim{opacity:.35}
+.dt-grid i.on{background:var(--teal);color:#fff;font-weight:800}
+.dt-time{display:flex;justify-content:center;gap:7px;align-items:center;font-size:26px;
+  font-weight:800;color:var(--ink);margin:14px 0}
+.dt-time small{font-size:10px;color:var(--soft);font-weight:600}
+.auto-status{border-radius:14px;padding:9px 11px;background:rgba(14,158,145,.08);
+  font-size:9.5px;color:var(--teal);line-height:1.65}
+.auto-status.err{background:rgba(229,104,95,.12);color:#C1504A}
+/* 照片背景下的首页 */
+.phone.photo-bg .screen{background:linear-gradient(160deg,rgba(251,247,240,.28),rgba(251,247,240,.42)),
+  linear-gradient(140deg,#7FB8C9,#E8C9A0 48%,#8FA98C);background-blend-mode:normal}
+.phone.photo-bg .note,.phone.photo-bg .search,.phone.photo-bg .chip,
+.phone.photo-bg .fold-card,.phone.photo-bg .nav{background-color:rgba(255,253,248,.9)}
+.phone.photo-bg .hero{box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.row-between{display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-top:12px}
+.switch{width:34px;height:19px;border-radius:99px;background:var(--teal);position:relative}
+.switch::after{content:"";position:absolute;right:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff}
+.page-head{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.page-head .ph-ico{width:44px;height:44px;border-radius:15px;background:rgba(14,158,145,.13);
+  display:grid;place-items:center;color:var(--teal);font-size:20px;flex:none}
+.page-head h2{font-size:18px;margin:0 0 3px;letter-spacing:-.4px}
+.page-head p{font-size:10px;color:var(--soft);margin:0}
+.seg{display:flex;gap:4px;background:var(--surface-2);border-radius:999px;padding:4px;margin-bottom:14px}
+.seg div{flex:1;text-align:center;padding:9px 0;border-radius:999px;font-size:11px;font-weight:700;color:var(--soft)}
+.seg div.on{background:var(--surface);color:var(--teal);box-shadow:var(--shadow-sm)}
+.time-card{background:var(--surface);border-radius:22px;overflow:hidden;margin-bottom:11px;box-shadow:var(--shadow-sm)}
+.time-bar{height:5px}
+.time-in{display:flex;align-items:center;padding:16px;gap:10px}
+.rem-date{width:56px;height:56px;border-radius:16px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;flex:none;background:var(--teal-soft);color:var(--teal)}
+.rem-date b{font-size:19px;line-height:1}
+.rem-date span{font-size:9px;margin-top:2px}
+.rem-body{flex:1;min-width:0}
+.rem-body .t{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rem-body .s{font-size:10px;color:var(--soft);margin-top:5px}
+.rem-body .h{font-size:9.5px;color:var(--teal);margin-top:3px;font-weight:700}
+.profile{border-radius:24px;padding:16px;background:linear-gradient(135deg,#0E9E91,#0B7269);
+  display:flex;align-items:center;gap:12px;color:#fff;margin-bottom:12px;overflow:hidden}
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:var(--surface);border-radius:20px;padding:13px 4px;text-align:center;box-shadow:var(--shadow-sm)}
+.stat b{font-size:19px;color:var(--teal);display:block}
+.stat span{font-size:9.5px;color:var(--soft)}
+.cat-row{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:11px;border-bottom:1px solid var(--hair)}
+.cat-row .nm{flex:1;font-weight:600}
+.cat-row .ct{font-size:9.5px;color:var(--soft)}
+.empty{text-align:center;padding:12px 6px 20px}
+.empty svg{width:170px;height:170px}
+.empty h3{font-size:16px;margin:2px 0 7px}
+.empty p{font-size:11px;color:var(--soft);line-height:1.7;margin:0 0 16px}
+.empty button{background:var(--teal-soft);color:var(--teal);border:0;border-radius:999px;
+  padding:9px 17px;font-size:11px;font-weight:800}
+body.dark .empty button{color:#B8F3EC}
+.details{background:var(--surface);border-radius:26px;padding:30px;box-shadow:var(--shadow-sm);
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}
+.detail h4{font-size:13px;margin:0 0 14px}
+.palette{display:flex;gap:9px;flex-wrap:wrap}
+.pc{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700}
+.bullets{font-size:12px;color:var(--soft);line-height:2;margin:0;padding-left:16px}
+.bullets li::marker{color:var(--teal)}
+.foot{text-align:center;font-size:11.5px;color:var(--soft);margin-top:30px;line-height:1.9}
+@media(max-width:900px){.summary,.details{grid-template-columns:1fr}h1{font-size:28px}}
+</style>
+</head>
+<body>
+
+<svg style="display:none">
+  <symbol id="notebook" viewBox="0 0 180 180">
+    <circle cx="90" cy="90" r="80" fill="var(--teal)" opacity=".11"/>
+    <circle cx="132" cy="50" r="42" fill="#F7DE8A" opacity=".2"/>
+    <rect x="46" y="38" width="90" height="108" rx="10" fill="#000" opacity=".08" transform="translate(3 4)"/>
+    <rect x="46" y="38" width="90" height="108" rx="10" fill="var(--paper)"/>
+    <path d="M56 38h-4a6 6 0 0 0-6 6v96a6 6 0 0 0 6 6h4z" fill="#0E9E91"/>
+    <rect x="52" y="38" width="6" height="108" fill="#0E9E91"/>
+    <g stroke="#DCE7E1" stroke-width="3" stroke-linecap="round">
+      <line x1="70" y1="66" x2="120" y2="66"/><line x1="70" y1="84" x2="120" y2="84"/>
+      <line x1="70" y1="102" x2="120" y2="102"/><line x1="70" y1="120" x2="104" y2="120"/>
+    </g>
+    <g transform="rotate(32 140 76)">
+      <rect x="133" y="42" width="13" height="62" rx="3" fill="#F5A24A"/>
+      <rect x="135" y="104" width="9" height="10" rx="2" fill="#EAD6B4"/>
+      <rect x="138" y="111" width="3" height="4" fill="#0A5C54"/>
+    </g>
+    <path d="M45 42 l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#F7DE8A"/>
+    <path d="M145 138 l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#F5A9B8"/>
+    <circle cx="42" cy="137" r="3.5" fill="#F5A24A" opacity=".8"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <div class="top">
+    <div class="badge"><i></i> 拾光备忘录 · 全新设计 v2</div>
+    <h1>把每一天，写成值得回看的样子</h1>
+    <p class="sub">奶油手账质感 · 青绿书脊卡片 · 更顺手的每一次记录</p>
+    <button class="toggle" id="themeToggle">切换深色模式</button>
+    <div class="hint">下面是界面高保真预览 · 点击首屏右下角「＋」可展开新建菜单 · 实际 App 重新编译安装后生效</div>
+  </div>
+
+  <section class="summary">
+    <div class="sum-card">
+      <h3><span>01</span> 视觉重做</h3>
+      <ul>
+        <li>奶油纸感底 + 青绿渐变 Hero 头部</li>
+        <li>彩色「书脊」卡片、类型徽章、清单进度条</li>
+        <li>纯手绘笔记本插画空状态（无图片资源）</li>
+        <li>胶囊搜索、分组筛选、悬浮底部导航</li>
+        <li>统一圆角、排版层级与深浅色配色</li>
+      </ul>
+    </div>
+    <div class="sum-card">
+      <h3><span>02</span> 功能修复</h3>
+      <ul>
+        <li>手动切深色时卡片配色错乱</li>
+        <li>新建按钮遮挡列表、压住底部导航</li>
+        <li>返回编辑器静默丢内容 / 空白笔记被保存</li>
+        <li>时光页、提醒页卡片点了没反应</li>
+        <li>纪念日「每年重复」天数一直算错</li>
+        <li>重复提醒无法取消、过期提醒看不到</li>
+        <li>精确闹钟权限缺失导致保存崩溃</li>
+        <li>图片重启失效、首次启动无默认分类</li>
+      </ul>
+    </div>
+    <div class="sum-card">
+      <h3><span>03</span> 体验升级</h3>
+      <ul>
+        <li>删除 / 取消提醒都能「撤销」</li>
+        <li>离开未保存：保存 · 丢弃 · 继续编辑</li>
+        <li>清单在卡片上直接勾选</li>
+        <li>排序切换 + 列表 / 双列网格视图</li>
+        <li>搜索覆盖清单项与分类名</li>
+        <li>统计概览、时段问候、相对时间</li>
+        <li>置顶、删除、字数统计、清除已完成</li>
+        <li>空状态一键新建、分组时间提醒</li>
+        <li>一键导出 / 导入备份，换机只拷一个文件</li>
+        <li>图片内嵌备份、提醒自动重建、合并 / 覆盖两种恢复</li>
+        <li>备份 v3 带走主题、背景、提醒方式与全部偏好</li>
+        <li>设置顶部搜索 + 快捷词，卡片默认折叠、命中自动展开</li>
+        <li>状态与分类合并成一行筛选，高级筛选收进面板</li>
+        <li>5 套主题色 / 4 种背景 / 照片背景 + 遮罩 / 字号缩放</li>
+        <li>修复双重状态栏 inset 造成的首页顶部大片空白</li>
+        <li><b>自动备份</b>：选好文件夹后，进入 / 退出 / 数据变更各静默写一份</li>
+        <li>保留最近 3 / 5 / 10 / 20 份，成功与失败状态随时可查</li>
+        <li>编辑器设置默认收进「更多设置」，提醒改为直接选日期 + 时间</li>
+        <li>三种送达方式：通知栏 / 闹钟响铃（可选铃声）/ 短信草稿</li>
+        <li>铃声可试听更换，短信预填内容由用户确认发送，不自动扣费</li>
+        <li>修复通知权限、精确闹钟、Room 升级清库与重复提醒偏移</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="section-title">Screen Preview · 界面预览</p>
+  <section class="phones">
+
+    <div class="device">
+      <div class="device-label"><b>01</b> 首页 · 单行筛选 + 收紧顶部留白</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen" id="homeScreen">
+          <div class="hero">
+            <div class="date">11月15日 星期日</div>
+            <div class="hi">午后好，灵感正当时</div>
+            <div class="tagline">今天也值得被好好记录 ✦</div>
+            <div class="hero-pills">
+              <div class="hero-pill"><i></i>12 条记录</div>
+              <div class="hero-pill"><i></i>5 项待办</div>
+            </div>
+          </div>
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            搜索标题、内容、清单项…
+          </div>
+          <div class="filter-row">
+            <div class="filter-scroll">
+              <div class="chip on">全部</div><div class="chip">置顶</div><div class="chip">归档</div>
+              <div class="filter-divider"></div>
+              <div class="chip"><i class="dot" style="background:#0E9E91"></i>工作</div>
+              <div class="chip"><i class="dot" style="background:#4FAE78"></i>生活</div>
+              <div class="chip"><i class="dot" style="background:#9B6DD0"></i>灵感</div>
+            </div>
+            <div class="filter-btn">⚙<i></i></div>
+          </div>
+          <div class="sec-label">共 12 条 <span class="right">清除筛选 · 网格</span></div>
+          <div class="note">
+            <div class="spine" style="background:#0E9E91"></div>
+            <div class="note-head">
+              <div class="tbadge" style="background:rgba(14,158,145,.15);color:#0E9E91">✎</div>
+              <div style="flex:1"><div class="note-title">周末的咖啡店清单</div><div class="note-time">12 分钟前</div></div>
+              <div style="color:var(--soft);font-size:15px">⋮</div>
+            </div>
+            <div class="note-body">靠窗的位置有阳光，手冲的豆子带一点柑橘味，适合把这一周慢慢写下来…</div>
+            <div class="expand-hint">展开全部 ⌄</div>
+            <div class="note-meta">
+              <span class="pill" style="background:rgba(14,158,145,.1);color:#0E9E91">生活</span>
+              <span class="pill" style="background:rgba(245,162,74,.13);color:#C77A22">今天 18:30</span>
+            </div>
+          </div>
+          <div class="note">
+            <div class="spine" style="background:#4FAE78"></div>
+            <div class="note-head">
+              <div class="tbadge" style="background:rgba(79,174,120,.15);color:#4FAE78">☑</div>
+              <div style="flex:1"><div class="note-title">搬家前要做的准备</div><div class="note-time">昨天</div></div>
+              <div style="color:var(--soft);font-size:15px">⋮</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#4FAE78;margin-top:11px">
+              <span>2 / 4 已完成</span><span style="color:var(--soft)">50%</span>
+            </div>
+            <div class="progress" style="background:rgba(79,174,120,.14)"><i style="width:50%;background:#4FAE78"></i></div>
+            <div class="task done"><span class="cb" style="background:#4FAE78">✓</span>预约搬家公司</div>
+            <div class="task done"><span class="cb" style="background:#4FAE78">✓</span>整理旧书</div>
+            <div class="task"><span class="cb off"></span>换水电地址</div>
+          </div>
+        </div>
+        <div class="fab-menu" id="fabMenu">
+          <div class="fab-opt"><span>笔记</span><b style="background:#0E9E91">✎</b></div>
+          <div class="fab-opt"><span>清单</span><b style="background:#4FAE78">☑</b></div>
+          <div class="fab-opt"><span>倒数日</span><b style="background:#F2994A">⧗</b></div>
+          <div class="fab-opt"><span>纪念日</span><b style="background:#E86C9C">✿</b></div>
+        </div>
+        <div class="fab" id="fab">＋</div>
+        <div class="nav">
+          <div class="nav-i on"><span class="ico">✎</span>笔记</div>
+          <div class="nav-i"><span class="ico">♧</span>提醒</div>
+          <div class="nav-i"><span class="ico">◷</span>时光</div>
+          <div class="nav-i"><span class="ico">☺</span>我的</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>02</b> 编辑器 · 更多设置默认收起</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="topbar">
+            <span style="font-size:17px">‹</span>
+            <div><div class="t">编辑笔记</div><div class="s">上次编辑 12 分钟前</div></div>
+            <div class="save">保存</div>
+          </div>
+          <div class="form-card">
+            <div class="form-title">✎ 笔记</div>
+            <div class="field-title">周末的咖啡店清单</div>
+            <div class="field-line"></div>
+            <div class="field-body">靠窗的位置有阳光，手冲的豆子带一点柑橘味。<br>适合把这一周慢慢写下来…</div>
+            <div class="row-between" style="margin-top:12px">
+              <div class="chip on" style="display:inline-flex">⏰ 提醒 · 11月16日 09:00 · 闹钟响铃</div>
+              <span style="font-size:9.5px;color:#0E9E91;font-weight:700">38 字</span>
+            </div>
+          </div>
+          <div class="more-card">
+            <div class="more-head">
+              <div class="more-badge">⌄</div>
+              <div style="flex:1">
+                <div class="more-title">更多设置</div>
+                <div class="more-sub">工作 · ⏰ 11月16日 09:00 · 闹钟响铃 · 已置顶</div>
+              </div>
+              <div style="color:var(--soft);font-size:14px">⌄</div>
+            </div>
+          </div>
+          <div style="font-size:9.5px;color:var(--soft);text-align:center;line-height:1.75;padding:8px 10px">
+            配色、分类、提醒、铃声、图片全部收进这一张卡里<br>点一下才展开，写笔记时不被打扰 ✦
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>03</b> 时光 · 倒数日 / 纪念日</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="page-head">
+            <div class="ph-ico">◷</div>
+            <div><h2>时光</h2><p>把重要的日子，放在心上</p></div>
+          </div>
+          <div class="seg"><div class="on">⧗ 倒数日</div><div>✿ 纪念日</div></div>
+          <div class="time-card">
+            <div class="time-bar" style="background:linear-gradient(90deg,#4C8FE0,rgba(76,143,224,.2))"></div>
+            <div class="time-in">
+              <div style="flex:1">
+                <div class="tbadge" style="background:rgba(76,143,224,.15);color:#4C8FE0">⧗</div>
+                <div style="font-size:14px;font-weight:800;margin-top:10px">年末旅行</div>
+                <div style="font-size:10px;color:var(--soft);margin-top:4px">2026年12月24日</div>
+              </div>
+              <div style="text-align:center">
+                <div class="big" style="color:#4C8FE0">39</div>
+                <div style="font-size:10px;color:var(--soft)">天后</div>
+              </div>
+            </div>
+          </div>
+          <div class="time-card">
+            <div class="time-bar" style="background:linear-gradient(90deg,#9B6DD0,rgba(155,109,208,.2))"></div>
+            <div class="time-in">
+              <div style="flex:1">
+                <div class="tbadge" style="background:rgba(155,109,208,.15);color:#9B6DD0">⧗</div>
+                <div style="font-size:14px;font-weight:800;margin-top:10px">考试倒计时</div>
+                <div style="font-size:10px;color:var(--soft);margin-top:4px">2026年12月5日</div>
+              </div>
+              <div style="text-align:center">
+                <div class="big" style="color:#9B6DD0">20</div>
+                <div style="font-size:10px;color:var(--soft)">天后</div>
+              </div>
+            </div>
+          </div>
+          <div class="time-card">
+            <div class="time-bar" style="background:linear-gradient(90deg,#E86C9C,rgba(232,108,156,.2))"></div>
+            <div class="time-in">
+              <div style="flex:1">
+                <div class="tbadge" style="background:rgba(232,108,156,.15);color:#E86C9C">✿</div>
+                <div style="font-size:14px;font-weight:800;margin-top:10px">相识纪念日</div>
+                <div style="font-size:10px;color:var(--soft);margin-top:4px">2020年3月14日</div>
+                <div style="margin-top:9px;display:inline-block;background:rgba(232,108,156,.12);color:#E86C9C;
+                  border-radius:99px;padding:4px 9px;font-size:9px;font-weight:700">每年重复 · 下一次 2027年3月14日</div>
+              </div>
+              <div style="text-align:center">
+                <div class="big" style="color:#E86C9C">119</div>
+                <div style="font-size:10px;color:var(--soft)">天后</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fab">＋</div>
+        <div class="nav">
+          <div class="nav-i"><span class="ico">✎</span>笔记</div>
+          <div class="nav-i"><span class="ico">♧</span>提醒</div>
+          <div class="nav-i on"><span class="ico">◷</span>时光</div>
+          <div class="nav-i"><span class="ico">☺</span>我的</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>04</b> 提醒 · 时间分组</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="page-head">
+            <div class="ph-ico">♧</div>
+            <div><h2>提醒</h2><p>共 3 条 · 按时间排列</p></div>
+          </div>
+          <div class="sec-label">今天 <span class="right">2 条</span></div>
+          <div class="time-card" style="border-radius:20px">
+            <div class="time-in" style="padding:13px">
+              <div class="rem-date"><b>15</b><span>11月</span></div>
+              <div class="rem-body">
+                <div class="t">给妈妈回电话</div>
+                <div class="s">✎ 今天 18:30 · 每周</div>
+                <div class="h">18:30</div>
+              </div>
+              <span style="color:var(--soft);font-size:15px">×</span>
+            </div>
+          </div>
+          <div class="time-card" style="border-radius:20px">
+            <div class="time-in" style="padding:13px">
+              <div class="rem-date"><b>15</b><span>11月</span></div>
+              <div class="rem-body">
+                <div class="t">交水电费</div>
+                <div class="s">☑ 今天 20:00</div>
+                <div class="h">20:00</div>
+              </div>
+              <span style="color:var(--soft);font-size:15px">×</span>
+            </div>
+          </div>
+          <div class="sec-label">明天 <span class="right">1 条</span></div>
+          <div class="time-card" style="border-radius:20px">
+            <div class="time-in" style="padding:13px">
+              <div class="rem-date"><b>16</b><span>11月</span></div>
+              <div class="rem-body">
+                <div class="t">周会材料整理</div>
+                <div class="s">✎ 明天 09:00 · 每天</div>
+                <div class="h">09:00</div>
+              </div>
+              <span style="color:var(--soft);font-size:15px">×</span>
+            </div>
+          </div>
+          <div class="sec-label">已过期 <span class="right">1 条 · 可清理</span></div>
+          <div class="time-card" style="border-radius:20px;opacity:.72">
+            <div class="time-in" style="padding:13px">
+              <div class="rem-date" style="background:rgba(229,104,95,.14);color:#E5685F"><b>12</b><span>11月</span></div>
+              <div class="rem-body">
+                <div class="t">取快递</div>
+                <div class="s">✎ 已过期</div>
+                <div class="h">14:00</div>
+              </div>
+              <span style="color:var(--soft);font-size:15px">×</span>
+            </div>
+          </div>
+        </div>
+        <div class="fab">＋</div>
+        <div class="nav">
+          <div class="nav-i"><span class="ico">✎</span>笔记</div>
+          <div class="nav-i on"><span class="ico">♧</span>提醒</div>
+          <div class="nav-i"><span class="ico">◷</span>时光</div>
+          <div class="nav-i"><span class="ico">☺</span>我的</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>05</b> 我的 · 顶部搜索 + 折叠设置卡</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="set-search">⌕ 搜索设置，比如「深色」「背景」「备份」</div>
+          <div class="quick-row">
+            <span>深色</span><span>背景</span><span>照片</span><span>字体</span><span>备份</span><span>自动保存</span><span>分类</span>
+          </div>
+          <div class="profile">
+            <svg width="72" height="72" viewBox="0 0 180 180"><use href="#notebook"/></svg>
+            <div>
+              <div style="font-size:16px;font-weight:800">你好，记录者</div>
+              <div style="font-size:10.5px;opacity:.85;margin-top:5px">已收藏 12 个瞬间</div>
+              <div style="margin-top:10px;display:inline-block;background:rgba(255,255,255,.17);
+                border-radius:99px;padding:5px 10px;font-size:9.5px">慢慢来，日子会发光 ✦</div>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><b>12</b><span>笔记</span></div>
+            <div class="stat"><b>4</b><span>清单</span></div>
+            <div class="stat"><b>3</b><span>特别日子</span></div>
+          </div>
+          <div class="fold-card">
+            <div class="fold-head"><div class="fold-badge">✎</div>
+              <div><div class="fold-title">外观与主题</div><div class="fold-sub">青绿 · 奶油纸 · 标准字号</div></div>
+              <div class="fold-chev">⌄</div></div>
+          </div>
+          <div class="fold-card">
+            <div class="fold-head"><div class="fold-badge">⚙</div>
+              <div><div class="fold-title">笔记习惯</div><div class="fold-sub">排序 · 视图 · 卡片与编辑器习惯</div></div>
+              <div class="fold-chev">⌄</div></div>
+          </div>
+          <div class="fold-card">
+            <div class="fold-head"><div class="fold-badge">◈</div>
+              <div><div class="fold-title">编辑与安全</div><div class="fold-sub">自动保存 · 删除确认 · 动效</div></div>
+              <div class="fold-chev">⌄</div></div>
+          </div>
+          <div class="fold-card">
+            <div class="fold-head"><div class="fold-badge">♧</div>
+              <div><div class="fold-title">提醒与备份</div><div class="fold-sub">超过 7 天未备份时提醒</div></div>
+              <div class="fold-chev">⌄</div></div>
+          </div>
+          <div class="fold-card">
+            <div class="fold-head"><div class="fold-badge">✎</div>
+              <div><div class="fold-title">分类管理</div><div class="fold-sub">4 个分类</div></div>
+              <div class="fold-chev">⌄</div></div>
+          </div>
+          <div class="fold-card">
+            <div class="fold-head"><div class="fold-badge">❖</div>
+              <div><div class="fold-title">数据迁移</div><div class="fold-sub">上次备份 11月15日 00:42</div></div>
+              <div class="fold-chev">⌄</div></div>
+          </div>
+          <div class="fold-card">
+            <div class="fold-head"><div class="fold-badge">☺</div>
+              <div><div class="fold-title">关于</div><div class="fold-sub">拾光备忘录 · 版本 1.0.0</div></div>
+              <div class="fold-chev">⌄</div></div>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="nav-i"><span class="ico">✎</span>笔记</div>
+          <div class="nav-i"><span class="ico">♧</span>提醒</div>
+          <div class="nav-i"><span class="ico">◷</span>时光</div>
+          <div class="nav-i on"><span class="ico">☺</span>我的</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>06</b> 空状态 · 手绘插画</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="hero">
+            <div class="date">11月15日 星期日</div>
+            <div class="hi">午后好，灵感正当时</div>
+            <div class="tagline">今天也值得被好好记录 ✦</div>
+            <div class="hero-pills">
+              <div class="hero-pill"><i></i>0 条记录</div>
+              <div class="hero-pill"><i></i>0 项待办</div>
+            </div>
+          </div>
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            搜索标题、内容、清单项…
+          </div>
+          <div class="empty">
+            <svg viewBox="0 0 180 180"><use href="#notebook"/></svg>
+            <h3>这里还是空白页</h3>
+            <p>写下第一条笔记、待办，<br>或为一个重要的日子倒数吧</p>
+            <button>＋ 开始记录</button>
+          </div>
+        </div>
+        <div class="fab">＋</div>
+        <div class="nav">
+          <div class="nav-i on"><span class="ico">✎</span>笔记</div>
+          <div class="nav-i"><span class="ico">♧</span>提醒</div>
+          <div class="nav-i"><span class="ico">◷</span>时光</div>
+          <div class="nav-i"><span class="ico">☺</span>我的</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>07</b> 数据迁移 · 导入确认</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="profile">
+            <svg width="72" height="72" viewBox="0 0 180 180"><use href="#notebook"/></svg>
+            <div>
+              <div style="font-size:16px;font-weight:800">你好，记录者</div>
+              <div style="font-size:10.5px;opacity:.85;margin-top:5px">已收藏 0 个瞬间</div>
+              <div style="margin-top:10px;display:inline-block;background:rgba(255,255,255,.17);
+                border-radius:99px;padding:5px 10px;font-size:9.5px">慢慢来，日子会发光 ✦</div>
+            </div>
+          </div>
+          <div class="form-card">
+            <div class="form-title">❖ 数据迁移</div>
+            <div style="font-size:10px;color:var(--soft);line-height:1.6">换新手机了？选「导入备份」即可完整恢复。</div>
+            <div class="bk-hint">⚠ 还没有备份过，建议先导出一份</div>
+            <div class="bk-row">
+              <div class="bk-btn bk-main">⇧ 导出备份</div>
+              <div class="bk-btn bk-ghost">⇩ 导入备份</div>
+            </div>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="nav-i"><span class="ico">✎</span>笔记</div>
+          <div class="nav-i"><span class="ico">♧</span>提醒</div>
+          <div class="nav-i"><span class="ico">◷</span>时光</div>
+          <div class="nav-i on"><span class="ico">☺</span>我的</div>
+        </div>
+        <div class="modal-mask">
+          <div class="bk-dialog">
+            <div style="text-align:center;font-size:24px;color:var(--teal);margin-bottom:6px">⇩</div>
+            <h3 style="text-align:center">确认导入备份</h3>
+            <div class="sub" style="text-align:center">备份时间：11月14日 23:18 · 来自 Xiaomi 13</div>
+            <div class="bk-line"><span>笔记</span><b>12 条</b></div>
+            <div class="bk-line"><span>清单项</span><b>18 项</b></div>
+            <div class="bk-line"><span>分类</span><b>4 个</b></div>
+            <div class="bk-line"><span>图片附件</span><b>3/3 张内嵌</b></div>
+            <div class="bk-line"><span>设置偏好</span><b>已包含（含主题与背景）</b></div>
+            <div class="bk-line"><span>备份格式</span><b>v2</b></div>
+            <div class="mini-label" style="margin-top:12px">导入方式</div>
+            <div class="bk-opt on"><b>合并到现有数据</b><span>相同笔记保留较新版本，本机独有内容不会被删除</span></div>
+            <div class="bk-opt"><b>清空并完整恢复</b><span>适合换新机：先清空本机全部数据，再按备份还原</span></div>
+            <div class="bk-line" style="margin-top:11px;align-items:center">
+              <span>同时恢复主题、排序等偏好设置</span><b style="color:var(--teal)">● 开</b>
+            </div>
+            <div class="bk-row" style="justify-content:flex-end;margin-top:12px">
+              <div class="bk-btn bk-ghost" style="flex:0 0 66px">取消</div>
+              <div class="bk-btn bk-main" style="flex:0 0 96px">开始导入</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>08</b> 导出结果 · 直接分享</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="profile">
+            <svg width="72" height="72" viewBox="0 0 180 180"><use href="#notebook"/></svg>
+            <div>
+              <div style="font-size:16px;font-weight:800">你好，记录者</div>
+              <div style="font-size:10.5px;opacity:.85;margin-top:5px">已收藏 12 个瞬间</div>
+              <div style="margin-top:10px;display:inline-block;background:rgba(255,255,255,.17);
+                border-radius:99px;padding:5px 10px;font-size:9.5px">慢慢来，日子会发光 ✦</div>
+            </div>
+          </div>
+          <div class="form-card">
+            <div class="form-title">❖ 数据迁移</div>
+            <div class="bk-hint" style="background:rgba(14,158,145,.12);color:var(--teal)">✓ 上次备份：11月15日 00:42</div>
+            <div class="bk-row">
+              <div class="bk-btn bk-main">⇧ 导出备份</div>
+              <div class="bk-btn bk-ghost">⇩ 导入备份</div>
+            </div>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="nav-i"><span class="ico">✎</span>笔记</div>
+          <div class="nav-i"><span class="ico">♧</span>提醒</div>
+          <div class="nav-i"><span class="ico">◷</span>时光</div>
+          <div class="nav-i on"><span class="ico">☺</span>我的</div>
+        </div>
+        <div class="modal-mask">
+          <div class="bk-dialog">
+            <div style="text-align:center;font-size:26px;color:var(--teal);margin-bottom:6px">✓</div>
+            <h3 style="text-align:center">备份已导出</h3>
+            <div class="sub" style="text-align:center;margin-bottom:14px">拾光备忘录-备份-20261115-0042.json</div>
+            <div class="bk-line"><span>笔记</span><b>12 条</b></div>
+            <div class="bk-line"><span>清单项</span><b>18 项</b></div>
+            <div class="bk-line"><span>分类</span><b>4 个</b></div>
+            <div class="bk-line"><span>图片附件</span><b>3/3 张已嵌入</b></div>
+            <div class="bk-line"><span>文件大小</span><b>2.4 MB</b></div>
+            <div class="bk-note" style="margin-top:14px">文件已保存到你选择的位置。主题配色、自定义背景照片与全部设置偏好也已包含在内，可以直接传到新手机导入或现在分享。</div>
+            <div class="bk-row" style="justify-content:flex-end;margin-top:14px">
+              <div class="bk-btn bk-ghost" style="flex:0 0 118px">↗ 分享备份文件</div>
+              <div class="bk-btn bk-main" style="flex:0 0 62px">完成</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>09</b> 搜索设置 · 主题与背景自定义</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="set-search" style="color:var(--ink)">⌕ 背景 <span style="margin-left:auto;color:var(--soft)">✕</span></div>
+          <div class="quick-row">
+            <span>深色</span><span style="background:var(--teal-soft);color:var(--teal)">背景</span><span>照片</span><span>字体</span>
+          </div>
+          <div style="font-size:9.5px;color:var(--soft);margin:0 0 9px">找到 1 项相关设置，已自动展开</div>
+          <div class="fold-card">
+            <div class="fold-head"><div class="fold-badge">✎</div>
+              <div><div class="fold-title">外观与主题</div><div class="fold-sub">珊瑚 · 我的照片 · 标准字号</div></div>
+              <div class="fold-chev">⌃</div></div>
+            <div class="fold-body">
+              <div class="mini-label" style="margin-top:11px">主题模式</div>
+              <div class="chips"><div class="chip on">跟随系统</div><div class="chip">浅色</div><div class="chip">深色</div></div>
+              <div class="mini-label" style="margin-top:12px">主题色</div>
+              <div class="accent-row">
+                <div class="accent-item"><div class="accent-dot" style="background:#0E9E91"></div>青绿</div>
+                <div class="accent-item"><div class="accent-dot on" style="background:#E5685F"></div>珊瑚</div>
+                <div class="accent-item"><div class="accent-dot" style="background:#4C8FE0"></div>晴蓝</div>
+                <div class="accent-item"><div class="accent-dot" style="background:#9B6DD0"></div>丁香</div>
+                <div class="accent-item"><div class="accent-dot" style="background:#F2994A"></div>暖橙</div>
+              </div>
+              <div class="mini-label">背景样式</div>
+              <div class="chips">
+                <div class="chip">奶油纸</div><div class="chip">渐变</div><div class="chip">点阵</div><div class="chip on">我的照片</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:9px;margin-top:12px">
+                <div class="photo-thumb"></div>
+                <div style="flex:1;font-size:10px;color:var(--soft)">当前背景照片</div>
+                <div style="font-size:9.5px;color:var(--teal);font-weight:700">更换</div>
+                <div style="font-size:9.5px;color:var(--soft)">移除</div>
+              </div>
+              <div style="display:flex;font-size:10px;margin-top:11px"><span style="flex:1">背景遮罩</span><b style="color:var(--teal)">28%</b></div>
+              <div class="slider"><i></i></div>
+              <div class="mini-label" style="margin-top:9px">文字大小</div>
+              <div class="chips"><div class="chip">小</div><div class="chip on">标准</div><div class="chip">大</div><div class="chip">超大</div></div>
+            </div>
+          </div>
+          <div class="fold-card">
+            <div class="fold-head"><div class="fold-badge">⚙</div>
+              <div><div class="fold-title">笔记习惯</div><div class="fold-sub">卡片折叠、字数、Markdown…</div></div>
+              <div class="fold-chev">⌄</div></div>
+          </div>
+          <div class="switch-line">首页显示问候卡片 <span class="tg on"></span></div>
+          <div class="switch-line">笔记卡片默认折叠 <span class="tg on"></span></div>
+          <div class="switch-line">离开编辑器自动保存 <span class="tg"></span></div>
+        </div>
+        <div class="nav">
+          <div class="nav-i"><span class="ico">✎</span>笔记</div>
+          <div class="nav-i"><span class="ico">♧</span>提醒</div>
+          <div class="nav-i"><span class="ico">◷</span>时光</div>
+          <div class="nav-i on"><span class="ico">☺</span>我的</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>10</b> 自定义照片背景 · 半透明纸卡</div>
+      <div class="phone photo-bg">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="hero">
+            <div class="date">11月15日 星期日</div>
+            <div class="hi">午后好，灵感正当时</div>
+            <div class="tagline">今天也值得被好好记录 ✦</div>
+            <div class="hero-pills">
+              <div class="hero-pill"><i></i>12 条记录</div>
+              <div class="hero-pill"><i></i>5 项待办</div>
+            </div>
+          </div>
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            搜索标题、内容、清单项…
+          </div>
+          <div class="filter-row">
+            <div class="filter-scroll">
+              <div class="chip on">全部</div><div class="chip">置顶</div><div class="chip">归档</div>
+              <div class="filter-divider"></div>
+              <div class="chip"><i class="dot" style="background:#0E9E91"></i>工作</div>
+              <div class="chip"><i class="dot" style="background:#4FAE78"></i>生活</div>
+            </div>
+            <div class="filter-btn">⚙</div>
+          </div>
+          <div class="note">
+            <div class="spine" style="background:#0E9E91"></div>
+            <div class="note-head">
+              <div class="tbadge" style="background:rgba(14,158,145,.15);color:#0E9E91">✎</div>
+              <div style="flex:1"><div class="note-title">周末的咖啡店清单</div><div class="note-time">12 分钟前</div></div>
+              <div style="color:var(--soft);font-size:15px">⋮</div>
+            </div>
+            <div class="note-body">靠窗的位置有阳光，手冲的豆子带一点柑橘味，适合把这一周慢慢写下来…</div>
+            <div class="expand-hint">展开全部 ⌄</div>
+          </div>
+          <div class="note">
+            <div class="spine" style="background:#F2994A"></div>
+            <div class="note-head">
+              <div class="tbadge" style="background:rgba(242,153,74,.16);color:#C77A22">⧗</div>
+              <div style="flex:1"><div class="note-title">去海边的日子</div><div class="note-time">3 天前</div></div>
+              <div style="color:var(--soft);font-size:15px">⋮</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:9px;margin-top:11px">
+              <span style="font-size:32px;font-weight:800;color:#F2994A;line-height:1">26</span>
+              <span style="font-size:10px;color:var(--soft)">天后<br>12月11日</span>
+            </div>
+          </div>
+        </div>
+        <div class="fab">＋</div>
+        <div class="nav">
+          <div class="nav-i on"><span class="ico">✎</span>笔记</div>
+          <div class="nav-i"><span class="ico">♧</span>提醒</div>
+          <div class="nav-i"><span class="ico">◷</span>时光</div>
+          <div class="nav-i"><span class="ico">☺</span>我的</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>11</b> 更多设置展开 · 提醒送达方式</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="topbar">
+            <span style="font-size:17px">‹</span>
+            <div><div class="t">编辑笔记</div><div class="s">随时记录，稍后再整理</div></div>
+            <div class="save">保存</div>
+          </div>
+          <div class="form-card" style="margin-bottom:10px">
+            <div class="form-title">✎ 笔记</div>
+            <div class="field-title">周末的咖啡店清单</div>
+            <div class="field-line"></div>
+            <div class="field-body">靠窗的位置有阳光，手冲的豆子带一点柑橘味…</div>
+            <div class="chip on" style="display:inline-flex;margin-top:10px">⏰ 提醒 · 11月16日 09:00 · 闹钟响铃</div>
+          </div>
+          <div class="more-card">
+            <div class="more-head">
+              <div class="more-badge">⌃</div>
+              <div style="flex:1">
+                <div class="more-title">更多设置</div>
+                <div class="more-sub">工作 · ⏰ 11月16日 09:00 · 闹钟响铃</div>
+              </div>
+              <div style="color:var(--soft);font-size:14px">⌃</div>
+            </div>
+            <div class="more-body">
+              <div class="group-title">◈ 外观</div>
+              <div class="swatches" style="margin:0">
+                <div class="sw sel" style="background:#0E9E91">✓</div>
+                <div class="sw" style="background:#E5685F"></div>
+                <div class="sw" style="background:#F2994A"></div>
+                <div class="sw" style="background:#4FAE78"></div>
+                <div class="sw" style="background:#4C8FE0"></div>
+                <div class="sw" style="background:#9B6DD0"></div>
+              </div>
+              <div class="chips">
+                <div class="chip on"><i class="dot" style="background:#0E9E91"></i>工作</div>
+                <div class="chip"><i class="dot" style="background:#4FAE78"></i>生活</div>
+              </div>
+              <div class="group-line"></div>
+              <div class="group-title">⏰ 提醒</div>
+              <div class="rem-card">
+                <div class="rem-ico">▦</div>
+                <div style="flex:1">
+                  <div class="rem-date">2026年11月16日</div>
+                  <div class="rem-time">09:00 · 点击修改日期时间</div>
+                </div>
+                <div style="color:var(--soft);font-size:14px">×</div>
+              </div>
+              <div class="mini-label" style="margin:0">送达方式</div>
+              <div class="chan"><i>◔</i><div><b>通知栏</b><span>到点在通知栏提醒，安静不打扰</span></div></div>
+              <div class="chan on"><i>⏰</i><div><b>闹钟响铃</b><span>全屏响铃提醒，可选铃声</span></div><div class="tick">✓</div></div>
+              <div class="chan"><i>✉</i><div><b>短信草稿</b><span>预填短信，由你确认发送</span></div></div>
+              <div class="row-between" style="font-size:10px">
+                <span>♫ 清晨微光</span>
+                <span style="color:#0E9E91;font-weight:800">试听 · 更换铃声</span>
+              </div>
+              <div class="chips"><div class="chip">不重复</div><div class="chip on">每天</div><div class="chip">每周</div><div class="chip">每年</div></div>
+              <div class="group-line"></div>
+              <div class="row-between" style="font-size:10.5px"><span>📌 在列表中置顶</span><div class="switch"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>12</b> 提醒 · 直接选日期与时间</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="topbar">
+            <span style="font-size:17px">‹</span>
+            <div><div class="t">新建笔记</div><div class="s">随时记录，稍后再整理</div></div>
+            <div class="save">保存</div>
+          </div>
+          <div class="form-card">
+            <div class="form-title">✎ 笔记</div>
+            <div class="field-title">给周末留一点空白</div>
+            <div class="field-line"></div>
+            <div class="field-body">先写在心里，再慢慢落笔…</div>
+            <div class="chip" style="display:inline-flex;margin-top:10px">⏰ 添加提醒</div>
+          </div>
+          <div class="more-card">
+            <div class="more-head">
+              <div class="more-badge">⌃</div>
+              <div style="flex:1"><div class="more-title">更多设置</div><div class="more-sub">配色、分类、提醒、铃声与图片</div></div>
+              <div style="color:var(--soft);font-size:14px">⌃</div>
+            </div>
+          </div>
+          <div class="modal-mask">
+            <div class="dt-picker">
+              <div style="font-size:11.5px;font-weight:800;color:var(--ink)">选择提醒日期</div>
+              <div style="font-size:9.5px;color:var(--soft);margin-top:3px">2026 年 11 月 ‹ ›</div>
+              <div class="dt-grid">
+                <i style="color:var(--teal);font-weight:800">一</i><i style="color:var(--teal);font-weight:800">二</i>
+                <i style="color:var(--teal);font-weight:800">三</i><i style="color:var(--teal);font-weight:800">四</i>
+                <i style="color:var(--teal);font-weight:800">五</i><i style="color:var(--teal);font-weight:800">六</i>
+                <i style="color:var(--teal);font-weight:800">日</i>
+                <i class="dim">26</i><i class="dim">27</i><i class="dim">28</i><i class="dim">29</i><i class="dim">30</i><i class="dim">31</i><i>1</i>
+                <i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i>
+                <i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i>
+                <i class="on">16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i>
+              </div>
+              <div class="group-line"></div>
+              <div style="font-size:10px;color:var(--soft);margin-top:10px">下一步 · 选择时间</div>
+              <div class="dt-time">09 <small>:</small> 00 <small>24 小时制</small></div>
+              <div class="bk-row" style="margin-top:4px">
+                <div class="bk-btn bk-ghost" style="flex:0 0 72px">取消</div>
+                <div class="bk-btn bk-main">下一步：选时间</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="device">
+      <div class="device-label"><b>13</b> 设置 · 自动备份</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="set-search">⌕ 搜索设置，比如「深色」「背景」「备份」</div>
+          <div class="quick-row"><span>深色</span><span>背景</span><span>提醒</span><span class="on" style="color:#0E9E91">自动备份</span><span>分类</span></div>
+          <div class="fold-card">
+            <div class="fold-head">
+              <div class="fold-badge">❖</div>
+              <div style="flex:1"><div class="fold-title">自动备份</div>
+                <div class="fold-sub">已开启 · 已选择文件夹</div></div>
+              <div class="fold-chev">⌃</div>
+            </div>
+            <div class="fold-body" style="padding-top:12px">
+              <div class="switch-line" style="padding-top:0">开启自动备份<div class="tg on"></div></div>
+              <div style="font-size:9px;color:var(--soft);line-height:1.6">进入、退出 App 以及笔记内容变更后，自动写入你选的文件夹</div>
+              <div class="row-between" style="font-size:10.5px;margin-top:10px">
+                <span>❖ 备份文件夹</span><span style="color:#0E9E91;font-weight:800">更换</span>
+              </div>
+              <div style="font-size:9.5px;color:var(--soft);margin-top:2px">Download / 拾光备份</div>
+              <div class="auto-status" style="margin-top:10px">
+                上次自动备份：11月15日 13:08<br>成功 · 退出时 · 12 条笔记 · 84.2 KB
+              </div>
+              <div class="mini-label" style="margin-top:11px">保留最近几份</div>
+              <div class="chips"><div class="chip">3 份</div><div class="chip on">5 份</div><div class="chip">10 份</div><div class="chip">20 份</div></div>
+              <div class="switch-line">内容变更后也自动备份<div class="tg on"></div></div>
+              <div class="bk-btn bk-main" style="margin-top:6px">立即备份一次</div>
+              <div class="bk-note">每次生成带时间戳的 .json，超出份数自动删最旧的。全程离线、无需存储权限；备份文件夹属于这台设备，换机后重新选一次即可。</div>
+            </div>
+          </div>
+          <div class="fold-card">
+            <div class="fold-head">
+              <div class="fold-badge">⧉</div>
+              <div style="flex:1"><div class="fold-title">数据迁移</div>
+                <div class="fold-sub">上次备份 11月15日 13:08</div></div>
+              <div class="fold-chev">⌄</div>
+            </div>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="nav-i"><span class="ico">✎</span>笔记</div>
+          <div class="nav-i"><span class="ico">♧</span>提醒</div>
+          <div class="nav-i"><span class="ico">◷</span>时光</div>
+          <div class="nav-i on"><span class="ico">☺</span>我的</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="details">
+    <div>
+      <h4>品牌色板</h4>
+      <div class="palette">
+        <div class="pc" style="background:#0E9E91">主色</div>
+        <div class="pc" style="background:#F5A24A">橙</div>
+        <div class="pc" style="background:#F7DE8A;color:#8A6A20">黄</div>
+        <div class="pc" style="background:#F5A9B8;color:#9C4A5F">粉</div>
+        <div class="pc" style="background:#4FAE78">绿</div>
+        <div class="pc" style="background:#9B6DD0">紫</div>
+        <div class="pc" style="background:#FBF7F0;color:#1C2A27;border:1px solid #E8EDE7">奶油纸</div>
+      </div>
+      <h4 style="margin-top:22px">技术说明</h4>
+      <ul class="bullets">
+        <li>纯 Jetpack Compose 实现，无新增依赖</li>
+        <li>插画用 Canvas 绘制，无图片资源</li>
+        <li>偏好设置用 DataStore 持久化</li>
+        <li>自动备份用 SAF tree Uri + DocumentsContract，零存储权限</li>
+        <li>提醒用单次精确闹钟 + 到点重排下一次（闰年准确）</li>
+        <li>Room Migration(1,2) 原地升级，不再清掉老用户数据</li>
+        <li>备份用 org.json 编解码，附件 Base64 内嵌，v3 兼容 v1/v2</li>
+        <li>备份目录 Uri 属本机信息，不随备份恢复到新设备</li>
+        <li>背景照片压缩到 1600px JPEG 存私有目录</li>
+        <li>全局背景层 + 透明 Scaffold，卡片半透出照片</li>
+        <li>字号通过 Density.fontScale 一处生效全局</li>
+      </ul>
+    </div>
+    <div>
+      <h4>卡片解剖</h4>
+      <ul class="bullets">
+        <li>左侧 6dp 彩色「书脊」呼应笔记本</li>
+        <li>类型徽章 + 标题 + 相对时间</li>
+        <li>清单进度条与前三项预览</li>
+        <li>分类 / 提醒 / 图片小标签</li>
+        <li>长按或 ⋮ 打开置顶、归档、删除</li>
+      </ul>
+      <h4 style="margin-top:20px">深浅色一致</h4>
+      <ul class="bullets">
+        <li>主题状态由 CompositionLocal 统一提供</li>
+        <li>不再误用系统深浅色判断卡片</li>
+      </ul>
+    </div>
+    <div>
+      <h4>本次交付</h4>
+      <ul class="bullets">
+        <li>主题 / 排版 / 形状 / 通用组件重写</li>
+        <li>首页、卡片、编辑器、提醒、时光、设置全部重做</li>
+        <li>数据层补充清单勾选、撤销恢复、全部提醒查询</li>
+        <li>提醒调度加入权限降级与过期保护</li>
+        <li>桌面小组件配色统一</li>
+        <li>数据迁移 v2：全部偏好 + 背景照片随备份走，兼容 v1</li>
+        <li>设置页重做：搜索 / 折叠 / 20+ 项偏好且每项真实生效</li>
+        <li>首页单行筛选 + 高级筛选面板 + 卡片折叠 + 删除确认</li>
+        <li>双重 inset 修复、深浅色状态栏图标自适应</li>
+        <li>无需存储权限、无新增依赖，命令行编译零错误零警告</li>
+      </ul>
+      <h4 style="margin-top:20px">下一步</h4>
+      <ul class="bullets">
+        <li>在 Android Studio 重新 Build / Run</li>
+        <li>真机或模拟器体验各页面与交互</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="foot">拾光备忘录 · 记录每一个值得记住的瞬间<br>本页为设计预览，实际界面以编译安装后的 App 为准。</p>
+</div>
+
+<script>
+  const toggle = document.getElementById('themeToggle');
+  toggle.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    toggle.textContent = document.body.classList.contains('dark') ? '切换浅色模式' : '切换深色模式';
+  });
+  const fab = document.getElementById('fab');
+  const menu = document.getElementById('fabMenu');
+  if (fab && menu) {
+    fab.addEventListener('click', () => {
+      fab.classList.toggle('open');
+      menu.classList.toggle('show');
+    });
+  }
+  document.querySelectorAll('.nav-i').forEach(item => {
+    item.addEventListener('click', () => {
+      const nav = item.parentElement;
+      nav.querySelectorAll('.nav-i').forEach(i => i.classList.remove('on'));
+      item.classList.add('on');
+    });
+  });
+</script>
+</body>
+</html>

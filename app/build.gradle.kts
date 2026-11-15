@@ -1,0 +1,109 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("com.google.devtools.ksp")
+}
+
+android {
+    namespace = "com.shiguang.memo"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.shiguang.memo"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 2
+        versionName = "1.1.0"
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.10"
+    }
+
+    testOptions {
+        // 本地单元测试里 Android 平台方法返回默认值；org.json 由 testImplementation 提供真实实现
+        unitTests.isReturnDefaultValues = true
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2024.02.00")
+    implementation(composeBom)
+
+    // Compose 核心
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material3:material3-window-size-class")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.activity:activity-compose:1.9.0")
+
+    // 生命周期 / ViewModel
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.7.0")
+
+    // 导航
+    implementation("androidx.navigation:navigation-compose:2.7.7")
+
+    // 本地数据库
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
+
+    // 偏好设置（主题等）
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // 图片加载
+    implementation("io.coil-kt:coil-compose:2.6.0")
+
+    // 桌面小组件
+    implementation("androidx.glance:glance:1.0.0")
+    implementation("androidx.glance:glance-appwidget:1.0.0")
+
+    // Markdown 解析
+    implementation("org.commonmark:commonmark:0.21.0")
+    implementation("org.commonmark:commonmark-ext-gfm-strikethrough:0.21.0")
+
+    // 启动屏
+    implementation("androidx.core:core-splashscreen:1.0.1")
+
+    debugImplementation("androidx.compose.ui:ui-tooling")
+
+    // 本地 JVM 单元测试：备份编解码用平台 org.json，需要一份真实实现
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
+}

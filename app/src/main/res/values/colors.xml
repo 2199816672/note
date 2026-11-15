@@ -1,0 +1,5 @@
+<resources>
+    <!-- 启动屏背景：与 App 图标奶油底色一致 -->
+    <color name="seed_bg">#FBF3DB</color>
+    <color name="ic_launcher_background">#FBF3DB</color>
+</resources>
